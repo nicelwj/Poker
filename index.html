@@ -1,0 +1,4904 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>你是什么葫芦 🎲♠️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+:root {
+–bg-primary: #0a0e17;
+–bg-card: #131a2b;
+–bg-card-hover: #1a2440;
+–bg-surface: #0f1523;
+–accent: #00e5a0;
+–accent-dim: #00e5a020;
+–accent-glow: #00e5a040;
+–red: #ff4d6a;
+–red-dim: #ff4d6a20;
+–gold: #ffc857;
+–gold-dim: #ffc85720;
+–text-primary: #e8edf5;
+–text-secondary: #6b7a99;
+–text-muted: #3d4b66;
+–border: #1e2a42;
+–border-light: #2a3a5c;
+–radius: 14px;
+–radius-sm: 8px;
+–shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+- { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+font-family: ‘Outfit’, sans-serif;
+background: var(–bg-primary);
+color: var(–text-primary);
+min-height: 100vh;
+max-width: 430px;
+margin: 0 auto;
+overflow-x: hidden;
+}
+
+/* ===== Header ===== */
+.header {
+padding: 16px 20px 12px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky;
+top: 0;
+z-index: 100;
+background: var(–bg-primary);
+border-bottom: 1px solid var(–border);
+}
+.header h1 {
+font-size: 20px;
+font-weight: 700;
+letter-spacing: -0.5px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.header h1 span { color: var(–accent); }
+.header-actions { display: flex; gap: 8px; }
+.icon-btn {
+width: 38px; height: 38px;
+border-radius: 10px;
+background: var(–bg-card);
+border: 1px solid var(–border);
+color: var(–text-secondary);
+display: flex; align-items: center; justify-content: center;
+cursor: pointer;
+transition: all 0.2s;
+font-size: 16px;
+}
+.icon-btn:hover { background: var(–bg-card-hover); color: var(–text-primary); }
+
+/* ===== Tab Navigation ===== */
+.tabs {
+display: flex;
+padding: 8px 20px;
+gap: 4px;
+background: var(–bg-primary);
+position: sticky;
+top: 63px;
+z-index: 99;
+}
+.tab {
+flex: 1;
+padding: 10px;
+border-radius: var(–radius-sm);
+background: transparent;
+border: none;
+color: var(–text-secondary);
+font-family: ‘Outfit’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.25s;
+position: relative;
+}
+.tab.active {
+background: var(–bg-card);
+color: var(–accent);
+border: 1px solid var(–border);
+}
+.tab-badge {
+position: absolute;
+top: 4px; right: 8px;
+width: 6px; height: 6px;
+border-radius: 50%;
+background: var(–accent);
+}
+
+/* ===== Page Container ===== */
+.page { display: none; padding: 12px 20px 100px; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== Session Cards ===== */
+.session-card {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 16px;
+margin-bottom: 12px;
+cursor: pointer;
+transition: all 0.2s;
+}
+.session-card:hover { border-color: var(–border-light); }
+.session-card.live { border-color: var(–accent); border-width: 1px; }
+.session-card.live::before {
+content: ‘’;
+position: absolute;
+inset: -1px;
+border-radius: var(–radius);
+background: var(–accent);
+opacity: 0.03;
+}
+.session-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 12px;
+}
+.session-title { font-size: 15px; font-weight: 600; }
+.session-meta { font-size: 12px; color: var(–text-secondary); }
+.live-badge {
+font-size: 11px;
+font-weight: 600;
+color: var(–accent);
+background: var(–accent-dim);
+padding: 3px 10px;
+border-radius: 20px;
+display: flex;
+align-items: center;
+gap: 5px;
+}
+.live-dot {
+width: 6px; height: 6px;
+border-radius: 50%;
+background: var(–accent);
+animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+.player-chips {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+margin-top: 8px;
+}
+.player-chip {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 5px 10px;
+border-radius: 20px;
+font-size: 12px;
+font-weight: 500;
+background: var(–bg-surface);
+border: 1px solid var(–border);
+}
+.player-chip .amount {
+font-family: ‘JetBrains Mono’, monospace;
+font-weight: 600;
+font-size: 12px;
+}
+.player-chip .amount.positive { color: var(–accent); }
+.player-chip .amount.negative { color: var(–red); }
+.player-chip .amount.zero { color: var(–text-muted); }
+
+/* ===== Game Page ===== */
+.game-summary {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 20px;
+margin-bottom: 16px;
+text-align: center;
+}
+.game-summary h2 {
+font-size: 14px;
+color: var(–text-secondary);
+font-weight: 500;
+margin-bottom: 4px;
+}
+.game-total {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 32px;
+font-weight: 700;
+color: var(–text-primary);
+}
+.game-info {
+display: flex;
+justify-content: center;
+gap: 20px;
+margin-top: 12px;
+font-size: 12px;
+color: var(–text-secondary);
+}
+
+.player-row {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 14px 16px;
+margin-bottom: 8px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+transition: all 0.2s;
+position: relative;
+overflow: hidden;
+}
+.player-row::before {
+content: ‘’;
+position: absolute;
+left: 0; top: 0; bottom: 0;
+width: 3px;
+}
+.player-row.positive::before { background: var(–accent); }
+.player-row.negative::before { background: var(–red); }
+
+.player-info {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.player-avatar {
+width: 36px; height: 36px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+font-weight: 700;
+color: white;
+position: relative;
+flex-shrink: 0;
+overflow: hidden;
+}
+.player-avatar[style*=“cursor:pointer”]:hover::after {
+content: ‘📷’;
+position: absolute;
+inset: 0;
+background: rgba(0,0,0,0.55);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+border-radius: inherit;
+}
+.player-avatar img {
+display: block;
+width: 100%;
+height: 100%;
+object-fit: cover;
+}
+.player-name { font-size: 14px; font-weight: 500; }
+.player-buyin {
+font-size: 11px;
+color: var(–text-secondary);
+margin-top: 2px;
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+.player-net {
+text-align: right;
+}
+.player-net .net-value {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 18px;
+font-weight: 700;
+}
+.player-net .net-value.positive { color: var(–accent); }
+.player-net .net-value.negative { color: var(–red); }
+.player-net .net-value.zero { color: var(–text-muted); }
+.player-net .net-label {
+font-size: 10px;
+color: var(–text-secondary);
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.player-actions {
+display: flex;
+gap: 6px;
+margin-left: 12px;
+}
+.action-btn {
+width: 32px; height: 32px;
+border-radius: 8px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+color: var(–text-secondary);
+font-size: 16px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.15s;
+}
+.action-btn:hover { background: var(–bg-card-hover); color: var(–text-primary); }
+.action-btn.buy-in { color: var(–accent); border-color: var(–accent-dim); }
+.action-btn.cash-out { color: var(–gold); border-color: var(–gold-dim); }
+
+/* ===== Floating Action ===== */
+.fab-group {
+position: fixed;
+bottom: 24px;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+gap: 10px;
+z-index: 200;
+}
+.fab {
+padding: 12px 24px;
+border-radius: 50px;
+border: none;
+font-family: ‘Outfit’, sans-serif;
+font-size: 14px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.25s;
+box-shadow: var(–shadow);
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.fab-primary {
+background: var(–accent);
+color: var(–bg-primary);
+}
+.fab-primary:hover { transform: scale(1.05); box-shadow: 0 4px 32px var(–accent-glow); }
+.fab-secondary {
+background: var(–bg-card);
+color: var(–text-primary);
+border: 1px solid var(–border);
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.7);
+backdrop-filter: blur(8px);
+z-index: 300;
+align-items: flex-end;
+justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: 20px 20px 0 0;
+width: 100%;
+max-width: 430px;
+padding: 24px 20px 36px;
+animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.modal-handle {
+width: 36px; height: 4px;
+border-radius: 2px;
+background: var(–text-muted);
+margin: 0 auto 20px;
+}
+.modal h3 {
+font-size: 18px;
+font-weight: 700;
+margin-bottom: 20px;
+text-align: center;
+}
+.form-group {
+margin-bottom: 16px;
+}
+.form-label {
+font-size: 12px;
+color: var(–text-secondary);
+font-weight: 500;
+margin-bottom: 8px;
+display: block;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+.form-input {
+width: 100%;
+padding: 12px 16px;
+border-radius: var(–radius-sm);
+border: 1px solid var(–border);
+background: var(–bg-surface);
+color: var(–text-primary);
+font-family: ‘Outfit’, sans-serif;
+font-size: 15px;
+outline: none;
+transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(–accent); }
+.form-input::placeholder { color: var(–text-muted); }
+
+.chip-presets {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.chip-preset {
+padding: 8px 16px;
+border-radius: 20px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+color: var(–text-secondary);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 13px;
+cursor: pointer;
+transition: all 0.15s;
+}
+.chip-preset:hover, .chip-preset.selected {
+border-color: var(–accent);
+color: var(–accent);
+background: var(–accent-dim);
+}
+
+.modal-actions {
+display: flex;
+gap: 10px;
+margin-top: 24px;
+}
+.btn {
+flex: 1;
+padding: 14px;
+border-radius: var(–radius-sm);
+border: none;
+font-family: ‘Outfit’, sans-serif;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+transition: all 0.2s;
+}
+.btn-primary { background: var(–accent); color: var(–bg-primary); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-ghost { background: transparent; color: var(–text-secondary); border: 1px solid var(–border); }
+
+/* ===== History Page ===== */
+.stats-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-bottom: 20px;
+}
+.stat-card {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 16px;
+}
+.stat-label {
+font-size: 11px;
+color: var(–text-secondary);
+text-transform: uppercase;
+letter-spacing: 0.5px;
+margin-bottom: 6px;
+}
+.stat-value {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 22px;
+font-weight: 700;
+}
+
+.leaderboard-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 16px;
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+margin-bottom: 8px;
+}
+.rank {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 14px;
+font-weight: 700;
+color: var(–text-muted);
+width: 28px;
+}
+.rank.top1 { color: var(–gold); }
+.rank.top2 { color: #c0c0c0; }
+.rank.top3 { color: #cd7f32; }
+
+.lb-info { flex: 1; margin-left: 10px; }
+.lb-name { font-size: 14px; font-weight: 500; }
+.lb-sessions { font-size: 11px; color: var(–text-secondary); }
+.lb-net {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 16px;
+font-weight: 700;
+}
+
+/* ===== Empty State ===== */
+.empty-state {
+text-align: center;
+padding: 60px 20px;
+color: var(–text-muted);
+}
+.empty-state .emoji { font-size: 48px; margin-bottom: 16px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* ===== Player Select List ===== */
+.player-select-list {
+display: flex;
+flex-direction: column;
+gap: 6px;
+max-height: 200px;
+overflow-y: auto;
+}
+.player-select-item {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 10px 12px;
+border-radius: var(–radius-sm);
+border: 1px solid var(–border);
+background: var(–bg-surface);
+cursor: pointer;
+transition: all 0.15s;
+}
+.player-select-item:hover { border-color: var(–border-light); }
+.player-select-item.selected { border-color: var(–accent); background: var(–accent-dim); }
+.player-select-item .check {
+width: 20px; height: 20px;
+border-radius: 6px;
+border: 2px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 12px;
+color: transparent;
+transition: all 0.15s;
+}
+.player-select-item.selected .check {
+border-color: var(–accent);
+background: var(–accent);
+color: var(–bg-primary);
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(–border); border-radius: 2px; }
+
+.section-title {
+font-size: 13px;
+font-weight: 600;
+color: var(–text-secondary);
+text-transform: uppercase;
+letter-spacing: 0.5px;
+margin-bottom: 12px;
+padding-left: 4px;
+}
+
+/* ===== Delete Session Button ===== */
+.delete-session-btn {
+width: 30px; height: 30px;
+border-radius: 8px;
+background: transparent;
+border: 1px solid transparent;
+color: var(–text-muted);
+font-size: 13px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+opacity: 0.4;
+}
+.delete-session-btn:hover {
+opacity: 1;
+background: var(–red-dim);
+border-color: var(–red);
+color: var(–red);
+}
+
+/* ===== Data Modal ===== */
+
+/* ===== Moments Gallery ===== */
+.moments-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 8px;
+margin-bottom: 16px;
+}
+.moment-card {
+position: relative;
+border-radius: 10px;
+overflow: hidden;
+background: var(–bg-surface);
+border: 1px solid var(–border);
+cursor: pointer;
+transition: transform 0.15s;
+aspect-ratio: 1;
+}
+.moment-card:hover { transform: scale(1.03); }
+.moment-card img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+}
+.moment-overlay {
+position: absolute;
+bottom: 0; left: 0; right: 0;
+padding: 4px 8px;
+background: linear-gradient(transparent, rgba(0,0,0,0.7));
+display: flex;
+justify-content: space-between;
+align-items: flex-end;
+}
+.moment-time {
+font-size: 10px;
+color: rgba(255,255,255,0.7);
+font-family: ‘JetBrains Mono’, monospace;
+}
+.moment-delete {
+width: 20px; height: 20px;
+border-radius: 50%;
+background: rgba(255,77,106,0.8);
+border: none;
+color: #fff;
+font-size: 10px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+opacity: 0;
+transition: opacity 0.2s;
+}
+.moment-card:hover .moment-delete { opacity: 1; }
+.moment-caption {
+padding: 6px 8px;
+font-size: 11px;
+color: var(–text-secondary);
+background: var(–bg-card);
+border-top: 1px solid var(–border);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+/* Moment Viewer */
+.moment-viewer {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.92);
+z-index: 400;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.moment-viewer.show { display: flex; }
+.moment-viewer img {
+max-width: 100%;
+max-height: 70vh;
+border-radius: 12px;
+object-fit: contain;
+}
+.moment-viewer-caption {
+color: var(–text-secondary);
+font-size: 13px;
+margin-top: 12px;
+text-align: center;
+}
+.moment-viewer-time {
+color: var(–text-muted);
+font-size: 11px;
+font-family: ‘JetBrains Mono’, monospace;
+margin-top: 6px;
+}
+.moment-viewer-nav {
+display: flex;
+gap: 16px;
+margin-top: 20px;
+}
+.moment-viewer-nav button {
+padding: 10px 24px;
+border-radius: 50px;
+background: var(–bg-card);
+border: 1px solid var(–border);
+color: var(–text-secondary);
+font-size: 13px;
+cursor: pointer;
+font-family: ‘Outfit’, sans-serif;
+}
+.moment-viewer-nav button:hover {
+background: var(–bg-card-hover);
+color: var(–text-primary);
+}
+
+/* Caption Modal */
+
+/* ===== All-In Cards ===== */
+.allin-card {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 12px 14px;
+margin-bottom: 8px;
+border-left: 3px solid #f59e0b;
+}
+.allin-header {
+display: flex;
+align-items: center;
+gap: 10px;
+margin-bottom: 8px;
+}
+.allin-time { font-size: 11px; color: var(–text-muted); }
+.allin-result {
+font-size: 12px;
+font-weight: 600;
+padding: 2px 8px;
+border-radius: 4px;
+}
+.allin-result.positive { background: var(–accent-dim); }
+.allin-result.negative { background: var(–red-dim); }
+.allin-players {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 6px;
+}
+.allin-player {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+font-size: 13px;
+font-weight: 500;
+}
+.allin-vs {
+font-size: 11px;
+color: var(–text-muted);
+font-weight: 600;
+font-style: italic;
+}
+.allin-detail {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+font-size: 11px;
+color: var(–text-secondary);
+}
+.allin-note {
+font-size: 11px;
+color: var(–text-muted);
+margin-top: 6px;
+font-style: italic;
+}
+
+/* All-In Modal player select */
+.allin-player-option {
+display: inline-flex;
+align-items: center;
+gap: 6px;
+padding: 6px 12px;
+border-radius: 20px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+font-size: 12px;
+cursor: pointer;
+transition: all 0.15s;
+}
+.allin-player-option.selected {
+border-color: var(–accent);
+background: var(–accent-dim);
+color: var(–accent);
+}
+.allin-player-options {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+}
+
+/* ===== Edit Session Table ===== */
+.edit-table {
+width: 100%;
+border-collapse: collapse;
+font-size: 13px;
+}
+.edit-table th {
+text-align: left;
+font-size: 11px;
+color: var(–text-secondary);
+padding: 8px 6px;
+border-bottom: 1px solid var(–border);
+font-weight: 600;
+letter-spacing: 0.5px;
+}
+.edit-table td {
+padding: 6px;
+border-bottom: 1px solid var(–border);
+vertical-align: middle;
+}
+.edit-table input {
+width: 100%;
+padding: 6px 8px;
+border-radius: 6px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+color: var(–text-primary);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 13px;
+outline: none;
+text-align: center;
+}
+.edit-table input:focus {
+border-color: var(–accent);
+}
+.edit-table .name-cell {
+font-weight: 500;
+white-space: nowrap;
+}
+.edit-session-name {
+margin-bottom: 16px;
+}
+
+/* ===== Good Hand Cards ===== */
+.goodhand-card {
+background: var(–bg-card);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 12px 14px;
+margin-bottom: 8px;
+border-left: 3px solid #8b5cf6;
+}
+.goodhand-header {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 8px;
+flex-wrap: wrap;
+}
+.goodhand-type {
+font-size: 12px;
+font-weight: 700;
+padding: 2px 10px;
+border-radius: 4px;
+background: #8b5cf620;
+color: #8b5cf6;
+}
+.goodhand-result {
+font-size: 11px;
+font-weight: 600;
+padding: 2px 8px;
+border-radius: 4px;
+}
+.goodhand-cards-row {
+display: flex;
+flex-wrap: wrap;
+gap: 4px;
+align-items: center;
+font-size: 11px;
+color: var(–text-secondary);
+margin-top: 4px;
+}
+.goodhand-cards-label {
+font-size: 10px;
+color: var(–text-muted);
+margin-right: 4px;
+}
+
+/* ===== Card Picker & Slots ===== */
+.card-slots {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+.card-slot {
+width: 44px; height: 60px;
+border-radius: 8px;
+border: 2px dashed var(–border);
+background: var(–bg-surface);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+color: var(–text-muted);
+cursor: pointer;
+transition: all 0.15s;
+flex-direction: column;
+gap: 1px;
+}
+.card-slot:hover { border-color: var(–border-light); }
+.card-slot.filled {
+border: 1.5px solid rgba(0,0,0,0.15);
+background: linear-gradient(145deg, #f8f9fa 0%, #dee2e6 100%);
+border-radius: 6px;
+box-shadow: 1px 2px 6px rgba(0,0,0,0.3);
+padding: 3px;
+align-items: flex-start;
+justify-content: flex-start;
+position: relative;
+}
+.card-slot .card-rank { font-size: 15px; font-weight: 900; line-height:1; font-family:‘Georgia’,serif; }
+.card-slot .card-suit { font-size: 10px; line-height:1; }
+.card-slot .card-center-suit { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:20px; opacity:0.4; }
+.card-slot.filled.suit-spade { color: #1a1a2e; }
+.card-slot.filled.suit-heart { color: #cc0000; }
+.card-slot.filled.suit-club { color: #1a1a2e; }
+.card-slot.filled.suit-diamond { color: #cc0000; }
+
+.card-picker-suits {
+display: flex;
+gap: 4px;
+margin-bottom: 12px;
+}
+.suit-tab {
+flex: 1;
+padding: 10px;
+border-radius: 8px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+font-size: 22px;
+cursor: pointer;
+text-align: center;
+transition: all 0.15s;
+}
+.suit-tab.active {
+border-color: var(–accent);
+background: var(–accent-dim);
+}
+.card-picker-grid {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 6px;
+}
+.card-pick-btn {
+padding: 8px 0;
+border-radius: 6px;
+border: 1.5px solid rgba(0,0,0,0.1);
+background: linear-gradient(145deg, #f8f9fa, #dee2e6);
+font-size: 15px;
+font-weight: 800;
+font-family: ‘Georgia’, serif;
+cursor: pointer;
+text-align: center;
+transition: all 0.15s;
+box-shadow: 1px 2px 4px rgba(0,0,0,0.2);
+line-height: 1.2;
+}
+.card-pick-btn:hover { transform: translateY(-2px); box-shadow: 2px 4px 8px rgba(0,0,0,0.3); }
+.card-pick-btn.used {
+opacity: 0.15;
+pointer-events: none;
+transform: none;
+box-shadow: none;
+}
+
+/* Inline card display in allin cards */
+.card-inline {
+display: inline-flex;
+align-items: center;
+gap: 1px;
+padding: 2px 5px;
+border-radius: 4px;
+background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+border: 1px solid rgba(0,0,0,0.1);
+font-size: 12px;
+font-weight: 800;
+font-family: ‘Georgia’, serif;
+box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.card-inline.suit-spade { color: #1a1a2e; }
+.card-inline.suit-heart { color: #cc0000; }
+.card-inline.suit-club { color: #1a1a2e; }
+.card-inline.suit-diamond { color: #cc0000; }
+
+/* ===== Voice Recording ===== */
+.voice-record-indicator {
+width: 80px; height: 80px;
+border-radius: 50%;
+background: var(–bg-surface);
+border: 2px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: center;
+margin: 0 auto;
+position: relative;
+transition: all 0.3s;
+}
+.voice-record-indicator.recording {
+border-color: var(–red);
+background: var(–red-dim);
+}
+.voice-icon { font-size: 32px; z-index: 1; }
+.voice-ring {
+position: absolute;
+inset: -8px;
+border-radius: 50%;
+border: 2px solid var(–red);
+opacity: 0;
+}
+.voice-record-indicator.recording .voice-ring {
+animation: voiceRing 1.5s ease-out infinite;
+}
+@keyframes voiceRing {
+0% { opacity: 0.6; transform: scale(0.9); }
+100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* Moment type badge on cards */
+.moment-type-badge {
+position: absolute;
+top: 6px; left: 6px;
+width: 22px; height: 22px;
+border-radius: 6px;
+background: rgba(0,0,0,0.6);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 11px;
+}
+
+/* Voice moment card */
+.moment-voice-card {
+display: flex;
+align-items: center;
+justify-content: center;
+flex-direction: column;
+background: var(–bg-surface);
+gap: 4px;
+}
+.moment-voice-card .voice-wave {
+font-size: 24px;
+}
+.moment-voice-card .voice-dur {
+font-size: 10px;
+color: var(–text-muted);
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+/* Video moment play icon */
+.moment-play-icon {
+position: absolute;
+top: 50%; left: 50%;
+transform: translate(-50%, -50%);
+width: 32px; height: 32px;
+border-radius: 50%;
+background: rgba(0,0,0,0.6);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 14px;
+pointer-events: none;
+}
+.data-actions {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.data-action-btn {
+display: flex;
+align-items: center;
+gap: 12px;
+padding: 14px 16px;
+border-radius: var(–radius-sm);
+background: var(–bg-surface);
+border: 1px solid var(–border);
+color: var(–text-primary);
+font-family: ‘Outfit’, sans-serif;
+font-size: 14px;
+cursor: pointer;
+transition: all 0.15s;
+text-align: left;
+}
+.data-action-btn:hover {
+border-color: var(–border-light);
+background: var(–bg-card-hover);
+}
+.data-action-btn .icon {
+font-size: 20px;
+width: 36px; height: 36px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.data-action-btn .info {
+flex: 1;
+}
+.data-action-btn .info .title {
+font-weight: 600;
+font-size: 14px;
+}
+.data-action-btn .info .desc {
+font-size: 11px;
+color: var(–text-secondary);
+margin-top: 2px;
+}
+
+/* Delete Confirm Inline */
+.delete-confirm-bar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px;
+border-radius: var(–radius-sm);
+background: var(–red-dim);
+border: 1px solid var(–red);
+margin-top: 10px;
+animation: fadeIn 0.2s ease;
+}
+.delete-confirm-bar .msg {
+font-size: 13px;
+color: var(–red);
+font-weight: 500;
+}
+.delete-confirm-bar .btns {
+display: flex;
+gap: 8px;
+}
+.delete-confirm-bar .btns button {
+padding: 6px 14px;
+border-radius: 6px;
+border: none;
+font-family: ‘Outfit’, sans-serif;
+font-size: 12px;
+font-weight: 600;
+cursor: pointer;
+}
+.dc-cancel {
+background: transparent;
+color: var(–text-secondary);
+border: 1px solid var(–border) !important;
+}
+.dc-confirm {
+background: var(–red);
+color: #fff;
+}
+
+/* ===== Celebration Overlay ===== */
+.celebration-overlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(5, 8, 15, 0.95);
+z-index: 500;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+overflow: hidden;
+}
+.celebration-overlay.show {
+display: flex;
+animation: celebFadeIn 0.5s ease;
+}
+@keyframes celebFadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+
+.celeb-title {
+font-size: 14px;
+color: var(–text-secondary);
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-bottom: 24px;
+opacity: 0;
+animation: celebSlideUp 0.6s ease 0.3s forwards;
+}
+@keyframes celebSlideUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* Winner Card */
+.celeb-winner {
+text-align: center;
+margin-bottom: 36px;
+opacity: 0;
+animation: celebSlideUp 0.8s ease 0.5s forwards;
+}
+.celeb-avatar-wrap {
+position: relative;
+display: inline-block;
+margin-bottom: 16px;
+}
+.celeb-avatar {
+width: 80px; height: 80px;
+border-radius: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 32px;
+font-weight: 800;
+color: #fff;
+box-shadow: 0 0 40px rgba(0,229,160,0.3);
+}
+.celeb-crown {
+position: absolute;
+top: -36px;
+left: 50%;
+transform: translateX(-50%) translateY(-60px);
+font-size: 44px;
+filter: drop-shadow(0 2px 8px rgba(255,200,87,0.5));
+opacity: 0;
+transform-origin: center bottom;
+animation: crownHeld 0.8s ease 1.2s forwards, crownPlace 0.8s ease 2s forwards, crownFloat 2s ease-in-out 3s infinite;
+}
+.celeb-hands {
+position: absolute;
+top: -55px;
+left: 50%;
+transform: translateX(-50%) translateY(-60px);
+font-size: 30px;
+opacity: 0;
+z-index: 2;
+animation: handsAppear 0.6s ease 0.8s forwards, handsPlace 0.8s ease 2s forwards, handsLeave 0.6s ease 2.8s forwards;
+white-space: nowrap;
+}
+@keyframes handsAppear {
+0% { opacity: 0; transform: translateX(-50%) translateY(-80px) scale(0.5); }
+100% { opacity: 1; transform: translateX(-50%) translateY(-60px) scale(1); }
+}
+@keyframes handsPlace {
+0% { transform: translateX(-50%) translateY(-60px); }
+100% { transform: translateX(-50%) translateY(0px); }
+}
+@keyframes handsLeave {
+0% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1); }
+100% { opacity: 0; transform: translateX(-50%) translateY(-40px) scale(0.5); }
+}
+@keyframes crownHeld {
+0% { opacity: 0; transform: translateX(-50%) translateY(-60px) scale(0.3); }
+100% { opacity: 1; transform: translateX(-50%) translateY(-60px) scale(1); }
+}
+@keyframes crownPlace {
+0% { transform: translateX(-50%) translateY(-60px) scale(1); }
+60% { transform: translateX(-50%) translateY(4px) scale(1.1) rotate(3deg); }
+80% { transform: translateX(-50%) translateY(-2px) scale(0.98) rotate(-1deg); }
+100% { transform: translateX(-50%) translateY(0) scale(1) rotate(0deg); }
+}
+@keyframes crownFloat {
+0%, 100% { transform: translateX(-50%) translateY(0) rotate(0deg); }
+50% { transform: translateX(-50%) translateY(-4px) rotate(2deg); }
+}
+.celeb-winner-glow {
+position: absolute;
+inset: -20px;
+border-radius: 30px;
+background: radial-gradient(circle, var(–accent-glow) 0%, transparent 70%);
+animation: glowPulse 2s ease-in-out infinite;
+z-index: -1;
+}
+@keyframes glowPulse {
+0%, 100% { opacity: 0.5; transform: scale(1); }
+50% { opacity: 1; transform: scale(1.15); }
+}
+.celeb-name {
+font-size: 24px;
+font-weight: 700;
+margin-bottom: 4px;
+}
+.celeb-net {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 36px;
+font-weight: 800;
+color: var(–accent);
+text-shadow: 0 0 20px var(–accent-glow);
+}
+.celeb-label {
+font-size: 11px;
+color: var(–text-muted);
+margin-top: 4px;
+letter-spacing: 1px;
+}
+
+/* Loser Card */
+.celeb-loser {
+text-align: center;
+margin-bottom: 40px;
+opacity: 0;
+animation: celebSlideUp 0.8s ease 3.2s forwards;
+}
+.celeb-loser .celeb-avatar-wrap {
+position: relative;
+display: inline-block;
+}
+.celeb-loser .celeb-avatar {
+width: 56px; height: 56px;
+border-radius: 14px;
+font-size: 22px;
+box-shadow: 0 0 30px rgba(255,77,106,0.2);
+animation: loserShrink 0.6s ease 4.2s forwards;
+}
+@keyframes loserShrink {
+0% { opacity: 1; transform: scale(1); }
+40% { transform: scale(0.8); }
+60% { opacity: 0; transform: scale(0.3) rotate(10deg); }
+100% { opacity: 0; transform: scale(0) rotate(20deg); }
+}
+.celeb-clown {
+position: absolute;
+top: 50%; left: 50%;
+font-size: 0px;
+opacity: 0;
+transform: translate(-50%, -50%);
+animation: clownAppear 0.8s ease 4.6s forwards, clownBounce 1.2s ease-in-out 5.4s infinite;
+filter: drop-shadow(0 4px 20px rgba(255,77,106,0.5));
+}
+@keyframes clownAppear {
+0% { opacity: 0; font-size: 0px; transform: translate(-50%, -50%) rotate(-30deg); }
+30% { opacity: 1; font-size: 90px; transform: translate(-50%, -50%) rotate(8deg); }
+50% { font-size: 72px; transform: translate(-50%, -50%) rotate(-5deg); }
+70% { font-size: 82px; transform: translate(-50%, -50%) rotate(3deg); }
+100% { opacity: 1; font-size: 78px; transform: translate(-50%, -50%) rotate(0deg); }
+}
+@keyframes clownBounce {
+0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+25% { transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+50% { transform: translate(-50%, -50%) scale(0.95) rotate(-2deg); }
+75% { transform: translate(-50%, -50%) scale(1.05) rotate(2deg); }
+}
+.celeb-jester {
+position: absolute;
+top: -30px;
+left: 50%;
+font-size: 34px;
+filter: drop-shadow(0 2px 6px rgba(255,77,106,0.4));
+opacity: 0;
+animation: jesterDrop 0.7s ease 3.5s forwards, jesterFadeOut 0.4s ease 4.3s forwards;
+}
+@keyframes jesterDrop {
+0% { opacity: 0; transform: translateX(-50%) translateY(-20px) rotate(20deg); }
+40% { opacity: 1; transform: translateX(-50%) translateY(3px) rotate(-5deg); }
+70% { transform: translateX(-50%) translateY(-2px) rotate(3deg); }
+100% { opacity: 1; transform: translateX(-50%) translateY(0) rotate(0deg); }
+}
+@keyframes jesterFadeOut {
+to { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.5); }
+}
+.celeb-loser .celeb-name {
+font-size: 16px;
+margin-top: 12px;
+}
+.celeb-loser .celeb-net {
+font-size: 22px;
+color: var(–red);
+text-shadow: 0 0 15px var(–red-dim);
+}
+.celeb-loser .celeb-label {
+animation: labelShake 0.5s ease 5.0s;
+}
+@keyframes labelShake {
+0%, 100% { transform: translateX(0); }
+20% { transform: translateX(-4px); }
+40% { transform: translateX(4px); }
+60% { transform: translateX(-3px); }
+80% { transform: translateX(3px); }
+}
+
+/* Standings List */
+.celeb-standings {
+width: 100%;
+max-width: 320px;
+opacity: 0;
+animation: celebSlideUp 0.6s ease 2s forwards;
+}
+.celeb-standing-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 8px 12px;
+border-radius: 8px;
+margin-bottom: 4px;
+background: rgba(255,255,255,0.03);
+}
+.celeb-standing-row .rank {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 12px;
+width: 28px;
+color: var(–text-muted);
+}
+.celeb-standing-row .name {
+flex: 1;
+font-size: 13px;
+margin-left: 8px;
+}
+.celeb-standing-row .net {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 13px;
+font-weight: 600;
+}
+
+/* Sparkle particles */
+.sparkle-container {
+position: absolute;
+inset: 0;
+pointer-events: none;
+overflow: hidden;
+}
+.sparkle {
+position: absolute;
+width: 4px; height: 4px;
+border-radius: 50%;
+animation: sparkleFloat linear forwards;
+opacity: 0;
+}
+@keyframes sparkleFloat {
+0% { opacity: 0; transform: translateY(0) scale(0); }
+10% { opacity: 1; transform: scale(1); }
+90% { opacity: 0.6; }
+100% { opacity: 0; transform: translateY(-100vh) scale(0.5); }
+}
+
+.celeb-close {
+margin-top: 20px;
+padding: 12px 40px;
+border-radius: 50px;
+background: var(–bg-card);
+border: 1px solid var(–border);
+color: var(–text-secondary);
+font-size: 13px;
+cursor: pointer;
+opacity: 0;
+animation: celebSlideUp 0.5s ease 2.5s forwards;
+font-family: ‘Outfit’, sans-serif;
+}
+.celeb-close:hover {
+background: var(–bg-card-hover);
+color: var(–text-primary);
+}
+/* ===== Login Screen ===== */
+.login-screen {
+position: fixed;
+inset: 0;
+background: var(–bg-primary);
+z-index: 600;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 40px;
+}
+.login-screen.hidden { display: none; }
+.login-logo { font-size: 48px; margin-bottom: 8px; }
+.login-brand { font-size: 28px; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
+.login-brand span { color: var(–accent); }
+.login-sub { font-size: 13px; color: var(–text-muted); margin-bottom: 40px; }
+.login-card {
+width: 100%; max-width: 320px;
+background: var(–bg-card); border: 1px solid var(–border);
+border-radius: var(–radius); padding: 28px 24px;
+}
+.login-tabs {
+display: flex; gap: 4px; margin-bottom: 24px;
+background: var(–bg-surface); border-radius: 8px; padding: 3px;
+}
+.login-tab {
+flex: 1; padding: 8px; border-radius: 6px; background: transparent; border: none;
+color: var(–text-secondary); font-family: ‘Outfit’, sans-serif;
+font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.login-tab.active { background: var(–bg-card); color: var(–accent); }
+.login-form .form-group { margin-bottom: 14px; }
+.login-error { font-size: 12px; color: var(–red); text-align: center; margin-bottom: 12px; min-height: 18px; }
+.login-btn {
+width: 100%; padding: 14px; border-radius: var(–radius-sm); border: none;
+background: var(–accent); color: var(–bg-primary);
+font-family: ‘Outfit’, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.login-btn:hover { opacity: 0.9; }
+.user-bar {
+display: flex; align-items: center; gap: 6px;
+padding: 4px 10px 4px 6px; border-radius: 20px;
+background: var(–bg-card); border: 1px solid var(–border);
+font-size: 12px; color: var(–text-secondary); cursor: pointer;
+}
+.user-bar:hover { border-color: var(–border-light); }
+.user-bar .user-dot { width: 8px; height: 8px; border-radius: 50%; background: var(–accent); }
+.admin-badge {
+font-size: 9px; padding: 1px 5px; border-radius: 4px;
+background: var(–gold-dim); color: var(–gold); font-weight: 700;
+}
+.creator-tag {
+font-size: 10px; color: var(–gold); margin-left: 4px;
+}
+
+/* ===== iOS-style Quick Interactions ===== */
+.quick-player-ring {
+width: 64px; height: 64px;
+border-radius: 50%;
+border: 3px dashed var(–border);
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: all 0.25s;
+margin: 0 auto;
+}
+.quick-player-ring:hover { border-color: var(–accent); }
+.quick-player-ring.selected {
+border: 3px solid var(–accent);
+box-shadow: 0 0 16px var(–accent-glow);
+}
+.quick-player-avatar {
+width: 56px; height: 56px;
+border-radius: 50%;
+background: var(–bg-surface);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 22px;
+font-weight: 700;
+color: var(–text-muted);
+overflow: hidden;
+}
+.quick-player-avatar img {
+width: 100%; height: 100%;
+object-fit: cover; border-radius: 50%;
+}
+.quick-player-name {
+font-size: 11px;
+color: var(–text-secondary);
+margin-top: 6px;
+text-align: center;
+font-weight: 500;
+}
+
+.quick-picker-tray {
+background: var(–bg-surface);
+border-radius: 12px;
+padding: 10px;
+margin-bottom: 16px;
+animation: slideDown 0.2s ease;
+}
+@keyframes slideDown {
+from { opacity:0; max-height:0; margin:0; padding:0; }
+to { opacity:1; max-height:200px; }
+}
+.quick-picker-scroll {
+display: flex;
+gap: 10px;
+overflow-x: auto;
+padding: 4px 0;
+-webkit-overflow-scrolling: touch;
+}
+.quick-picker-scroll::-webkit-scrollbar { display: none; }
+.quick-picker-item {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 4px;
+cursor: pointer;
+min-width: 52px;
+transition: transform 0.15s;
+}
+.quick-picker-item:active { transform: scale(0.92); }
+.quick-picker-item .qp-avatar {
+width: 42px; height: 42px;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-size: 16px; font-weight: 700; color: #fff;
+overflow: hidden;
+}
+.quick-picker-item .qp-avatar img {
+width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+}
+.quick-picker-item .qp-name {
+font-size: 10px; color: var(–text-secondary);
+white-space: nowrap; max-width: 52px;
+overflow: hidden; text-overflow: ellipsis;
+text-align: center;
+}
+
+/* iOS Toggle */
+.ios-toggle { cursor: pointer; }
+.ios-toggle-track {
+display: flex;
+background: var(–bg-surface);
+border-radius: 8px;
+padding: 3px;
+border: 1px solid var(–border);
+}
+.ios-toggle-option {
+flex: 1;
+text-align: center;
+padding: 8px 4px;
+border-radius: 6px;
+font-size: 13px;
+font-weight: 600;
+transition: all 0.2s;
+color: var(–text-muted);
+}
+.ios-toggle-option.active.win {
+background: var(–accent-dim);
+color: var(–accent);
+}
+.ios-toggle-option.active.lose {
+background: var(–red-dim);
+color: var(–red);
+}
+
+/* Card row group */
+.card-row-group {
+background: var(–bg-surface);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 12px;
+}
+.card-row {
+display: flex;
+align-items: center;
+gap: 8px;
+padding: 6px 0;
+}
+.card-row + .card-row { border-top: 1px solid var(–border); padding-top: 10px; }
+.card-row-label {
+font-size: 11px;
+font-weight: 600;
+color: var(–text-muted);
+width: 42px;
+flex-shrink: 0;
+}
+
+/* Inline card picker */
+.inline-card-picker {
+background: var(–bg-surface);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 12px;
+margin-top: 10px;
+animation: slideDown 0.2s ease;
+}
+.inline-picker-suits {
+display: flex;
+gap: 4px;
+margin-bottom: 10px;
+}
+
+/* Hand type horizontal scroll */
+.hand-type-scroll {
+display: flex;
+gap: 6px;
+overflow-x: auto;
+padding: 4px 0 10px;
+-webkit-overflow-scrolling: touch;
+margin-bottom: 4px;
+}
+.hand-type-scroll::-webkit-scrollbar { display: none; }
+.hand-type-pill {
+white-space: nowrap;
+padding: 7px 14px;
+border-radius: 20px;
+border: 1px solid var(–border);
+background: var(–bg-surface);
+color: var(–text-secondary);
+font-size: 12px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.15s;
+font-family: ‘Outfit’, sans-serif;
+flex-shrink: 0;
+}
+.hand-type-pill:active { transform: scale(0.95); }
+.hand-type-pill.active {
+border-color: #8b5cf6;
+background: #8b5cf620;
+color: #8b5cf6;
+}
+</style>
+
+</head>
+<body>
+
+<!-- Login Screen -->
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-logo">🎲♠️</div>
+  <div class="login-brand"><span>你是什么</span>葫芦</div>
+  <div class="login-sub">朋友间的德扑记分工具</div>
+  <div class="login-card">
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchLoginTab('login')">登录</button>
+      <button class="login-tab" onclick="switchLoginTab('register')">注册</button>
+    </div>
+    <div class="login-form" id="loginForm">
+      <div class="form-group">
+        <label class="form-label">用户名</label>
+        <input class="form-input" id="loginUsername" placeholder="输入用户名" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="输入密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="login-btn" onclick="doLogin()">登录</button>
+    </div>
+    <div class="login-form" id="registerForm" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">用户名（牌桌上的名字）</label>
+        <input class="form-input" id="regUsername" placeholder="如：闯、Ricky" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input class="form-input" id="regPassword" type="password" placeholder="设置密码" autocomplete="new-password" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">确认密码</label>
+        <input class="form-input" id="regPassword2" type="password" placeholder="再输一次" autocomplete="new-password" onkeydown="if(event.key==='Enter')doRegister()" />
+      </div>
+      <div class="login-error" id="regError"></div>
+      <button class="login-btn" onclick="doRegister()">注册</button>
+    </div>
+  </div>
+</div>
+
+<!-- User Menu Modal -->
+
+<div class="modal-overlay" id="userMenuModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>👤 账号</h3>
+    <div id="userMenuContent"></div>
+    <div class="data-actions" style="margin-top:16px;">
+      <div class="data-action-btn" onclick="contactAdmin()">
+        <div class="icon" style="background:var(--accent-dim);">💬</div>
+        <div class="info">
+          <div class="title">联系管理员</div>
+          <div class="desc">问题反馈、数据修改请求</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="doLogout()" style="border-color:var(--red-dim);">
+        <div class="icon" style="background:var(--red-dim);">🚪</div>
+        <div class="info">
+          <div class="title" style="color:var(--red);">退出登录</div>
+          <div class="desc">退出当前账号</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-ghost" style="width:100%;" onclick="closeModal('userMenuModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden avatar file input -->
+
+<input type="file" id="avatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFile(this)" />
+
+<!-- Header -->
+
+<div class="header" id="appMain">
+  <h1>🎲♠️ <span>你是什么</span>葫芦</h1>
+  <div class="header-actions">
+    <div class="user-bar" onclick="showUserMenu()" id="userBar">
+      <div class="user-dot"></div>
+      <span id="userBarName">—</span>
+    </div>
+    <button class="icon-btn" onclick="requireLogin(showNewSessionModal)" title="新建牌局">＋</button>
+    <button class="icon-btn" onclick="showManagePlayersModal()" title="管理玩家">👥</button>
+    <button class="icon-btn" onclick="showDataModal()" title="数据管理" style="font-size:14px;">⚙️</button>
+  </div>
+</div>
+
+<!-- Tabs -->
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('sessions')">
+    牌局
+    <span class="tab-badge" id="liveBadge" style="display:none"></span>
+  </button>
+  <button class="tab" onclick="switchTab('game')">记分台</button>
+  <button class="tab" onclick="switchTab('history')">战绩榜</button>
+</div>
+
+<!-- Sessions Page -->
+
+<div class="page active" id="page-sessions">
+  <div class="empty-state" id="emptyState">
+    <div class="emoji">🃏</div>
+    <p>还没有牌局记录<br>点击右上角 ＋ 开一桌吧</p>
+  </div>
+  <div id="sessionsList"></div>
+</div>
+
+<!-- Game Page -->
+
+<div class="page" id="page-game">
+  <div id="gameContent">
+    <div class="empty-state">
+      <div class="emoji">👈</div>
+      <p>先选择或新建一个牌局</p>
+    </div>
+  </div>
+</div>
+
+<!-- History Page -->
+
+<div class="page" id="page-history">
+  <div id="historyContent"></div>
+</div>
+
+<!-- New Session Modal -->
+
+<div class="modal-overlay" id="newSessionModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🎰 新建牌局</h3>
+    <div class="form-group">
+      <label class="form-label">牌局名称</label>
+      <input class="form-input" id="sessionName" placeholder="周五德扑之夜" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">默认买入筹码</label>
+      <div class="chip-presets">
+        <button class="chip-preset" onclick="selectPreset(this, 100)">100</button>
+        <button class="chip-preset selected" onclick="selectPreset(this, 200)">200</button>
+        <button class="chip-preset" onclick="selectPreset(this, 300)">300</button>
+        <button class="chip-preset" onclick="selectPreset(this, 500)">500</button>
+        <button class="chip-preset" onclick="selectPreset(this, 1000)">1000</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">选择玩家</label>
+      <div class="player-select-list" id="playerSelectList"></div>
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <input class="form-input" id="newPlayerInput" placeholder="添加新玩家" style="flex:1" 
+               onkeydown="if(event.key==='Enter')addNewPlayerFromInput()" />
+        <button class="btn btn-primary" style="flex:0; padding:12px 16px;" onclick="addNewPlayerFromInput()">+</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('newSessionModal')">取消</button>
+      <button class="btn btn-primary" onclick="createSession()">开桌</button>
+    </div>
+  </div>
+</div>
+
+<!-- Buy-in Modal -->
+
+<div class="modal-overlay" id="buyinModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="buyinTitle">💰 买入</h3>
+    <div class="form-group">
+      <label class="form-label">筹码数量</label>
+      <div class="chip-presets" id="buyinPresets"></div>
+      <input class="form-input" id="buyinAmount" type="number" placeholder="自定义数量" style="margin-top:10px" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('buyinModal')">取消</button>
+      <button class="btn btn-primary" id="buyinConfirm" onclick="confirmBuyin()">确认买入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cash-out Modal -->
+
+<div class="modal-overlay" id="cashoutModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🏦 结算</h3>
+    <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;text-align:center" id="cashoutInfo"></p>
+    <div class="form-group">
+      <label class="form-label">最终筹码</label>
+      <input class="form-input" id="cashoutAmount" type="number" placeholder="输入剩余筹码" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('cashoutModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmCashout()">确认结算</button>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Players Modal -->
+
+<div class="modal-overlay" id="managePlayersModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>👥 管理常驻玩家</h3>
+    <div class="form-group">
+      <div id="managedPlayersList" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <input class="form-input" id="manageNewPlayer" placeholder="输入玩家名" 
+               onkeydown="if(event.key==='Enter')addManagedPlayer()" />
+        <button class="btn btn-primary" style="flex:0;padding:12px 16px;" onclick="addManagedPlayer()">添加</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" style="width:100%" onclick="closeModal('managePlayersModal')">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- All-In Record Modal (iOS-style streamlined) -->
+
+<div class="modal-overlay" id="allinModal">
+  <div class="modal" style="max-height:92vh;overflow-y:auto;padding-bottom:28px;">
+    <div class="modal-handle"></div>
+    <h3>🔥 All In</h3>
+
+```
+<!-- Step 1: Who vs Who — big avatar circles -->
+<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;">
+  <div style="text-align:center;">
+    <div class="quick-player-ring" id="allinP1Ring" onclick="showQuickPlayerPicker('allinP1')">
+      <div class="quick-player-avatar" id="allinP1Avatar">?</div>
+    </div>
+    <div class="quick-player-name" id="allinP1Name">选玩家</div>
+  </div>
+  <div style="font-size:20px;font-weight:800;color:var(--text-muted);margin-top:-16px;">VS</div>
+  <div style="text-align:center;">
+    <div class="quick-player-ring" id="allinP2Ring" onclick="showQuickPlayerPicker('allinP2')">
+      <div class="quick-player-avatar" id="allinP2Avatar">?</div>
+    </div>
+    <div class="quick-player-name" id="allinP2Name">选对手</div>
+  </div>
+</div>
+
+<!-- Quick player picker (hidden, slides in) -->
+<div class="quick-picker-tray" id="quickPlayerPickerTray" style="display:none;">
+  <div class="quick-picker-scroll" id="quickPlayerPickerList"></div>
+</div>
+
+<!-- Pot + Result in one row -->
+<div style="display:flex;gap:10px;margin-bottom:16px;">
+  <div style="flex:1;">
+    <label class="form-label">底池</label>
+    <input class="form-input mono" id="allinPot" type="number" placeholder="筹码数" style="text-align:center;font-size:18px;padding:10px;" />
+  </div>
+  <div style="flex:1;">
+    <label class="form-label">结果</label>
+    <div class="ios-toggle" id="allinResultToggle" onclick="toggleAllinResult()">
+      <div class="ios-toggle-track">
+        <span class="ios-toggle-option win active" id="allinWinOpt">✅ 赢</span>
+        <span class="ios-toggle-option lose" id="allinLoseOpt">💀 输</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cards: inline picker, all in one view -->
+<div class="card-row-group">
+  <div class="card-row">
+    <span class="card-row-label" id="allinP1HandLabel">手牌</span>
+    <div class="card-slots" id="allinPlayerHandSlots"></div>
+  </div>
+  <div class="card-row">
+    <span class="card-row-label" id="allinP2HandLabel">对手</span>
+    <div class="card-slots" id="allinOpponentHandSlots"></div>
+  </div>
+  <div class="card-row">
+    <span class="card-row-label">公共牌</span>
+    <div class="card-slots" id="allinBoardSlots"></div>
+  </div>
+</div>
+
+<!-- Inline card picker (replaces separate modal) -->
+<div class="inline-card-picker" id="inlineCardPicker" style="display:none;">
+  <div class="inline-picker-suits">
+    <button class="suit-tab active" onclick="switchSuit('♠')" data-suit="♠"><span style="color:#1a1a2e">♠</span></button>
+    <button class="suit-tab" onclick="switchSuit('♥')" data-suit="♥"><span style="color:#cc0000">♥</span></button>
+    <button class="suit-tab" onclick="switchSuit('♣')" data-suit="♣"><span style="color:#1a1a2e">♣</span></button>
+    <button class="suit-tab" onclick="switchSuit('♦')" data-suit="♦"><span style="color:#cc0000">♦</span></button>
+  </div>
+  <div class="card-picker-grid" id="cardPickerGrid"></div>
+</div>
+
+<div style="margin-top:12px;">
+  <input class="form-input" id="allinNote" placeholder="备注（可选）" maxlength="60" style="font-size:13px;" />
+</div>
+
+<div class="modal-actions" style="margin-top:16px;">
+  <button class="btn btn-ghost" onclick="closeModal('allinModal')">取消</button>
+  <button class="btn btn-primary" onclick="saveAllin()">保存</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- Good Hand Record Modal (iOS-style streamlined) -->
+
+<div class="modal-overlay" id="goodHandModal">
+  <div class="modal" style="max-height:92vh;overflow-y:auto;padding-bottom:28px;">
+    <div class="modal-handle"></div>
+    <h3>🃏 好牌</h3>
+
+```
+<!-- Who: avatar circles -->
+<div style="text-align:center;margin-bottom:16px;">
+  <div class="quick-player-ring" id="ghPlayerRing" onclick="showQuickPlayerPicker('ghPlayer')" style="margin:0 auto;">
+    <div class="quick-player-avatar" id="ghPlayerAvatar">?</div>
+  </div>
+  <div class="quick-player-name" id="ghPlayerName">选玩家</div>
+</div>
+
+<div class="quick-picker-tray" id="quickPlayerPickerTray2" style="display:none;">
+  <div class="quick-picker-scroll" id="quickPlayerPickerList2"></div>
+</div>
+
+<!-- Hand type: horizontal scroll pills -->
+<label class="form-label">牌型</label>
+<div class="hand-type-scroll">
+  <button class="hand-type-pill" onclick="selectHandType(this,'高牌')">高牌</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'一对')">一对</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'两对')">两对</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'三条')">三条</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'顺子')">顺子</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'同花')">同花</button>
+  <button class="hand-type-pill active" onclick="selectHandType(this,'葫芦')">葫芦</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'四条/炸弹')">💣 炸弹</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'同花顺')">同花顺</button>
+  <button class="hand-type-pill" onclick="selectHandType(this,'皇家同花顺')">👑 皇家</button>
+</div>
+
+<!-- Cards + Result -->
+<div class="card-row-group" style="margin-top:14px;">
+  <div class="card-row">
+    <span class="card-row-label">手牌</span>
+    <div class="card-slots" id="goodHandCards"></div>
+  </div>
+  <div class="card-row">
+    <span class="card-row-label">公共牌</span>
+    <div class="card-slots" id="goodHandBoardCards"></div>
+  </div>
+</div>
+
+<div class="inline-card-picker" id="inlineCardPicker2" style="display:none;">
+  <div class="inline-picker-suits">
+    <button class="suit-tab active" onclick="switchSuit('♠')" data-suit="♠"><span style="color:#1a1a2e">♠</span></button>
+    <button class="suit-tab" onclick="switchSuit('♥')" data-suit="♥"><span style="color:#cc0000">♥</span></button>
+    <button class="suit-tab" onclick="switchSuit('♣')" data-suit="♣"><span style="color:#1a1a2e">♣</span></button>
+    <button class="suit-tab" onclick="switchSuit('♦')" data-suit="♦"><span style="color:#cc0000">♦</span></button>
+  </div>
+  <div class="card-picker-grid" id="cardPickerGrid2"></div>
+</div>
+
+<div style="display:flex;gap:10px;margin-top:14px;">
+  <div style="flex:1;">
+    <div class="ios-toggle" id="ghResultToggle" onclick="toggleGHResult()">
+      <div class="ios-toggle-track">
+        <span class="ios-toggle-option win active" id="ghWinOpt">✅ 赢了</span>
+        <span class="ios-toggle-option lose" id="ghLoseOpt">😭 没赢</span>
+      </div>
+    </div>
+  </div>
+  <input class="form-input" id="goodHandNote" placeholder="备注" maxlength="60" style="flex:1.5;font-size:13px;" />
+</div>
+
+<div class="modal-actions" style="margin-top:16px;">
+  <button class="btn btn-ghost" onclick="closeModal('goodHandModal')">取消</button>
+  <button class="btn btn-primary" onclick="saveGoodHand()">保存</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- Card Picker Modal (fallback, kept for compatibility) -->
+
+<div class="modal-overlay" id="cardPickerModal" style="z-index:350;">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🃏 选牌</h3>
+    <div class="card-picker-suits">
+      <button class="suit-tab active" onclick="switchSuit('♠')" data-suit="♠"><span style="color:#1a1a2e">♠</span></button>
+      <button class="suit-tab" onclick="switchSuit('♥')" data-suit="♥"><span style="color:#cc0000">♥</span></button>
+      <button class="suit-tab" onclick="switchSuit('♣')" data-suit="♣"><span style="color:#1a1a2e">♣</span></button>
+      <button class="suit-tab" onclick="switchSuit('♦')" data-suit="♦"><span style="color:#cc0000">♦</span></button>
+    </div>
+    <div class="card-picker-grid" id="cardPickerGridFallback"></div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn btn-ghost" onclick="clearPickerCard()" style="flex:0.5;">清除</button>
+      <button class="btn btn-ghost" onclick="closeModal('cardPickerModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Moment Viewer -->
+
+<div class="moment-viewer" id="momentViewer" onclick="closeMomentViewer(event)">
+  <div id="momentViewerContent"></div>
+  <div class="moment-viewer-caption" id="momentViewerCaption"></div>
+  <div class="moment-viewer-time" id="momentViewerTime"></div>
+  <div class="moment-viewer-nav">
+    <button onclick="event.stopPropagation();navMoment(-1)">◀ 上一个</button>
+    <button onclick="event.stopPropagation();closeMomentViewer()">✕ 关闭</button>
+    <button onclick="event.stopPropagation();navMoment(1)">下一个 ▶</button>
+  </div>
+</div>
+
+<!-- Moment Type Chooser Modal -->
+
+<div class="modal-overlay" id="momentTypeModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>📸 记录精彩瞬间</h3>
+    <div class="data-actions">
+      <div class="data-action-btn" onclick="triggerMomentCapture('image')">
+        <div class="icon" style="background:var(--accent-dim);">📷</div>
+        <div class="info">
+          <div class="title">拍照 / 上传图片</div>
+          <div class="desc">记录牌桌上的精彩画面</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="triggerMomentCapture('video')">
+        <div class="icon" style="background:#6366f120;">🎬</div>
+        <div class="info">
+          <div class="title">录视频 / 上传视频</div>
+          <div class="desc">捕捉精彩操作的完整过程</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="startVoiceRecording()">
+        <div class="icon" style="background:var(--gold-dim);">🎙️</div>
+        <div class="info">
+          <div class="title">录语音</div>
+          <div class="desc">记录牌桌上的经典语录</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-ghost" style="width:100%;" onclick="closeModal('momentTypeModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Moment Caption Modal (supports image/video/voice preview) -->
+
+<div class="modal-overlay" id="momentCaptionModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3 id="momentCaptionTitle">📸 精彩瞬间</h3>
+    <div id="momentPreviewWrap" style="text-align:center;margin-bottom:16px;"></div>
+    <div class="form-group">
+      <label class="form-label">添加一句描述（可选）</label>
+      <input class="form-input" id="momentCaptionInput" placeholder="Royal Flush!!! 🤯" maxlength="50" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cancelMomentCapture()">取消</button>
+      <button class="btn btn-primary" onclick="saveMoment()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Voice Recording Modal -->
+
+<div class="modal-overlay" id="voiceRecordModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>🎙️ 录语音</h3>
+    <div style="text-align:center;padding:20px 0;">
+      <div id="voiceRecordIndicator" class="voice-record-indicator">
+        <div class="voice-ring"></div>
+        <div class="voice-icon">🎙️</div>
+      </div>
+      <div id="voiceRecordStatus" style="font-size:14px;color:var(--text-secondary);margin-top:16px;">点击开始录音</div>
+      <div id="voiceRecordTimer" class="mono" style="font-size:24px;color:var(--text-primary);margin-top:8px;">0:00</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="cancelVoiceRecording()">取消</button>
+      <button class="btn btn-primary" id="voiceRecordBtn" onclick="toggleVoiceRecording()">开始录音</button>
+    </div>
+  </div>
+</div>
+
+<!-- File inputs -->
+
+<input type="file" id="momentFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleMomentFile(this)" />
+<input type="file" id="momentVideoInput" accept="video/*" capture="environment" style="display:none" onchange="handleMomentVideo(this)" />
+
+<!-- Add Player to Game Modal -->
+
+<div class="modal-overlay" id="addToGameModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>👤 添加玩家到当前牌局</h3>
+    <div class="form-group">
+      <label class="form-label">从已有玩家中选择</label>
+      <div id="addToGamePlayerList" class="player-select-list" style="max-height:180px;overflow-y:auto;"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">或者输入新名字</label>
+      <div style="display:flex;gap:8px;">
+        <input class="form-input" id="addToGameNewName" placeholder="新玩家名字" style="flex:1" onkeydown="if(event.key==='Enter')addNewToGame()" />
+        <button class="btn btn-primary" style="flex:0;padding:12px 16px;" onclick="addNewToGame()">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">买入筹码</label>
+      <div class="chip-presets" id="addToGamePresets"></div>
+      <input class="form-input" id="addToGameBuyin" type="number" placeholder="自定义数量" style="margin-top:10px" />
+    </div>
+    <div id="addToGameResult" style="margin-top:8px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addToGameModal')">关闭</button>
+      <button class="btn btn-primary" onclick="confirmAddToGame()">确认加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Data Management Modal -->
+
+<div class="modal-overlay" id="dataModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>⚙️ 数据管理</h3>
+    <div class="data-actions">
+      <div class="data-action-btn" onclick="exportData()">
+        <div class="icon" style="background:var(--accent-dim);">📤</div>
+        <div class="info">
+          <div class="title">导出 JSON</div>
+          <div class="desc">完整数据备份，可导入恢复</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="exportExcel()">
+        <div class="icon" style="background:#10b98120;">📊</div>
+        <div class="info">
+          <div class="title">导出 Excel</div>
+          <div class="desc">导出为 .xls 表格，Excel/WPS/Numbers 直接打开</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="triggerImport()">
+        <div class="icon" style="background:#6366f120;">📥</div>
+        <div class="info">
+          <div class="title">导入 JSON</div>
+          <div class="desc">从 JSON 文件导入，与现有记录合并</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="triggerImportCSV()">
+        <div class="icon" style="background:#3b82f620;">📥</div>
+        <div class="info">
+          <div class="title">导入 Excel / CSV</div>
+          <div class="desc">支持 .xlsx、.xls、.csv 格式</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="exportSingleSession()">
+        <div class="icon" style="background:var(--gold-dim);">📋</div>
+        <div class="info">
+          <div class="title">导出当前牌局</div>
+          <div class="desc">仅导出当前选中的牌局</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="showEditSessionModal()">
+        <div class="icon" style="background:#ec489920;">✏️</div>
+        <div class="info">
+          <div class="title">编辑牌局数据</div>
+          <div class="desc">手动修改当前牌局的玩家数据</div>
+        </div>
+      </div>
+      <div class="data-action-btn" onclick="confirmResetData()" style="border-color:var(--red-dim);">
+        <div class="icon" style="background:var(--red-dim);">🔄</div>
+        <div class="info">
+          <div class="title" style="color:var(--red);">重置所有数据</div>
+          <div class="desc">清除缓存，恢复默认玩家名单，牌局记录将全部删除</div>
+        </div>
+      </div>
+    </div>
+    <div id="importResult" style="margin-top:12px;"></div>
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="btn btn-ghost" style="width:100%;" onclick="closeModal('dataModal')">关闭</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImportFile(this)" />
+<input type="file" id="importCSVInput" accept=".csv,.tsv,.txt,.xlsx,.xls" style="display:none" onchange="handleImportCSV(this)" />
+
+<!-- Edit Session Modal -->
+
+<div class="modal-overlay" id="editSessionModal">
+  <div class="modal" style="max-height:90vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <h3>✏️ 编辑牌局数据</h3>
+    <div id="editSessionContent"></div>
+    <div class="modal-actions" style="margin-top:20px;">
+      <button class="btn btn-ghost" onclick="closeModal('editSessionModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveEditSession()">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Session Confirm Modal -->
+
+<div class="modal-overlay" id="deleteSessionModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="font-size:40px;margin-bottom:12px;">🗑</div>
+      <h3 style="margin-bottom:8px;" id="deleteSessionTitle">确认删除？</h3>
+      <p style="font-size:13px;color:var(--text-secondary);" id="deleteSessionInfo"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('deleteSessionModal')">取消</button>
+      <button class="btn" style="background:var(--red);color:#fff;flex:1;" onclick="doDeleteSession()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration Overlay -->
+
+<div class="celebration-overlay" id="celebrationOverlay">
+  <div class="sparkle-container" id="sparkleContainer"></div>
+  <div id="celebContent"></div>
+</div>
+
+<!-- End Confirm Modal -->
+
+<div class="modal-overlay" id="endConfirmModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="endConfirmBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('endConfirmModal')">返回修改</button>
+      <button class="btn" style="background:var(--red);color:white;" onclick="forceEndSession()">强制结束</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Safe Storage (works even when localStorage is blocked) =====
+const _mem = {};
+const safeStorage = {
+  getItem(key) {
+    try { return window.localStorage.getItem(key); } catch(e) { return _mem[key] || null; }
+  },
+  setItem(key, value) {
+    _mem[key] = value;
+    try { window.localStorage.setItem(key, value); } catch(e) {}
+  },
+  removeItem(key) {
+    delete _mem[key];
+    try { window.localStorage.removeItem(key); } catch(e) {}
+  }
+};
+
+// ===== Auth System =====
+const ADMIN_USERNAME = 'MAC';
+const ADMIN_WECHAT = 'liwenjing_poker';
+
+const BUILTIN_USERS = {
+  'MAC': { password: '0730', createdAt: '2025-01-01T00:00:00.000Z' },
+};
+
+let authState = {
+  users: {},
+  currentUser: null,
+};
+
+// Load auth
+try {
+  const savedAuth = safeStorage.getItem('pokerAuth');
+  if (savedAuth) {
+    authState = JSON.parse(savedAuth);
+    if (!authState.users) authState.users = {};
+  }
+} catch(e) {}
+Object.assign(authState.users, BUILTIN_USERS);
+
+function saveAuth() {
+  try {
+    safeStorage.setItem('pokerAuth', JSON.stringify(authState));
+  } catch(e) {}
+}
+
+function isLoggedIn() { return !!authState.currentUser; }
+function currentUser() { return authState.currentUser; }
+function isAdmin() { return authState.currentUser === ADMIN_USERNAME; }
+
+function isSessionCreator(session) {
+  if (!session) return false;
+  return session.createdBy === authState.currentUser;
+}
+
+function canEditSession(session) {
+  if (!isLoggedIn()) return false;
+  if (isAdmin()) return true;
+  if (isSessionCreator(session)) return true;
+  return false;
+}
+
+// Require login before performing action
+function requireLogin(callback) {
+  if (!isLoggedIn()) {
+    showPermDenied('请先登录');
+    return;
+  }
+  callback();
+}
+
+function showPermDenied(msg) {
+  const t = document.createElement('div');
+  t.className = 'perm-denied';
+  t.innerHTML = `🔒 ${msg}<div class="sub">请联系牌局创建者或管理员</div>`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// Login/Register UI
+function switchLoginTab(tab) {
+  document.querySelectorAll('.login-tab').forEach((t, i) => {
+    t.classList.toggle('active', (tab === 'login' ? i === 0 : i === 1));
+  });
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('regError').textContent = '';
+}
+
+function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  
+  if (!username || !password) {
+    document.getElementById('loginError').textContent = '请输入用户名和密码';
+    return;
+  }
+  
+  // Check built-in users first, then registered users
+  const allUsers = { ...authState.users, ...BUILTIN_USERS };
+  const user = allUsers[username];
+  if (!user || user.password !== password) {
+    document.getElementById('loginError').textContent = '用户名或密码错误';
+    return;
+  }
+  
+  authState.currentUser = username;
+  saveAuth();
+  onLoginSuccess();
+}
+
+function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const password2 = document.getElementById('regPassword2').value;
+  
+  if (!username) { document.getElementById('regError').textContent = '请输入用户名'; return; }
+  if (username.length > 10) { document.getElementById('regError').textContent = '用户名不超过10个字符'; return; }
+  if (!password) { document.getElementById('regError').textContent = '请设置密码'; return; }
+  if (password.length < 4) { document.getElementById('regError').textContent = '密码至少4位'; return; }
+  if (password !== password2) { document.getElementById('regError').textContent = '两次密码不一致'; return; }
+  if (authState.users[username] || BUILTIN_USERS[username]) { document.getElementById('regError').textContent = '该用户名已被注册'; return; }
+  
+  authState.users[username] = {
+    password,
+    createdAt: new Date().toISOString(),
+  };
+  authState.currentUser = username;
+  saveAuth();
+  
+  // Add to player list if not exists
+  if (!state.players.includes(username)) {
+    state.players.push(username);
+    save();
+  }
+  
+  onLoginSuccess();
+}
+
+function onLoginSuccess() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('userBarName').textContent = authState.currentUser + (isAdmin() ? ' 👑' : '');
+  renderSessions();
+}
+
+function doLogout() {
+  authState.currentUser = null;
+  saveAuth();
+  closeModal('userMenuModal');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').textContent = '';
+}
+
+function showUserMenu() {
+  const u = authState.currentUser;
+  const admin = isAdmin();
+  let html = `
+    <div style="text-align:center;margin-bottom:16px;">
+      ${avatarHTML(u, { size: 56, radius: 16, fontSize: 22 })}
+      <div style="font-size:18px;font-weight:700;margin-top:10px;">${u}</div>
+      ${admin ? '<div class="admin-badge" style="display:inline-block;margin-top:4px;">管理员</div>' : ''}
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">
+        注册于 ${(authState.users[u] || BUILTIN_USERS[u] || {}).createdAt ? new Date((authState.users[u] || BUILTIN_USERS[u]).createdAt).toLocaleDateString() : '—'}
+      </div>
+    </div>
+  `;
+  document.getElementById('userMenuContent').innerHTML = html;
+  document.getElementById('userMenuModal').classList.add('show');
+}
+
+function contactAdmin() {
+  closeModal('userMenuModal');
+  const t = document.createElement('div');
+  t.className = 'perm-denied';
+  t.style.borderColor = 'var(--accent)';
+  t.style.color = 'var(--accent)';
+  t.innerHTML = `
+    💬 联系管理员<br>
+    <div style="margin-top:10px;font-size:15px;color:var(--text-primary);font-weight:700;">
+      微信号：${ADMIN_WECHAT}
+    </div>
+    <div class="sub" style="margin-top:8px;">长按复制微信号添加好友</div>
+  `;
+  t.onclick = () => {
+    try { navigator.clipboard.writeText(ADMIN_WECHAT); } catch(e) {}
+    wx_toast('微信号已复制');
+  };
+  t.style.cursor = 'pointer';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+// ===== Data Store =====
+const COLORS = ['#6366f1','#ec4899','#f59e0b','#10b981','#3b82f6','#ef4444','#8b5cf6','#14b8a6','#f97316','#06b6d4'];
+
+let state = {
+  players: ['闯','文静','利','悠悠','傲然','燎原','Ricky','Roxy','天天','邓娅','抡抡','雨曦','路','舟楠'],
+  sessions: [],
+  currentSession: null,
+  defaultBuyin: 200,
+  avatars: {}, // name → base64 dataURL
+};
+
+// Load from localStorage
+try {
+  const saved = safeStorage.getItem('pokerLedger');
+  if (saved) state = JSON.parse(saved);
+  if (!state.avatars) state.avatars = {};
+} catch(e) {}
+
+// Avatars stored separately to avoid bloating main state
+try {
+  const savedAvatars = safeStorage.getItem('pokerAvatars');
+  if (savedAvatars) state.avatars = JSON.parse(savedAvatars);
+} catch(e) {}
+
+function save() {
+  // Save avatars separately (they can be large)
+  const avatars = state.avatars;
+  const stateWithoutAvatars = { ...state, avatars: {} };
+  safeStorage.setItem('pokerLedger', JSON.stringify(stateWithoutAvatars));
+  safeStorage.setItem('pokerAvatars', JSON.stringify(avatars));
+}
+
+function getColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  return COLORS[Math.abs(hash) % COLORS.length];
+}
+
+/**
+ * Render avatar HTML — photo if available, otherwise colored initial
+ * @param {string} name - Player name
+ * @param {object} opts - { size, radius, fontSize, clickable, extraClass }
+ */
+function avatarHTML(name, opts = {}) {
+  const size = opts.size || 36;
+  const radius = opts.radius || 10;
+  const fontSize = opts.fontSize || 14;
+  const clickable = opts.clickable || false;
+  const extraClass = opts.extraClass || '';
+  const extraStyle = opts.extraStyle || '';
+  const color = getColor(name);
+  const src = state.avatars[name];
+  const clickAttr = clickable ? `onclick="triggerAvatarUpload('${name.replace(/'/g, "\\'")}')" style="cursor:pointer;${extraStyle}"` : `style="${extraStyle}"`;
+
+  if (src) {
+    return `<div class="player-avatar ${extraClass}" ${clickAttr}>
+      <img src="${src}" style="width:${size}px;height:${size}px;border-radius:${radius}px;object-fit:cover;display:block;" />
+    </div>`;
+  }
+  return `<div class="player-avatar ${extraClass}" ${clickAttr} style="background:${color};width:${size}px;height:${size}px;border-radius:${radius}px;font-size:${fontSize}px;${extraStyle}">${name[0]}</div>`;
+}
+
+// ===== Avatar Upload =====
+let avatarUploadTarget = '';
+
+function triggerAvatarUpload(name) {
+  avatarUploadTarget = name;
+  document.getElementById('avatarFileInput').click();
+}
+
+function handleAvatarFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    // Resize and crop to square
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const TARGET = 128; // px, small enough for localStorage
+      canvas.width = TARGET;
+      canvas.height = TARGET;
+      const ctx = canvas.getContext('2d');
+
+      // Center-crop to square
+      const min = Math.min(img.width, img.height);
+      const sx = (img.width - min) / 2;
+      const sy = (img.height - min) / 2;
+      ctx.drawImage(img, sx, sy, min, min, 0, 0, TARGET, TARGET);
+
+      const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+      state.avatars[avatarUploadTarget] = dataURL;
+      save();
+
+      // Re-render current view
+      const activeTab = document.querySelector('.tab.active');
+      if (activeTab) {
+        const tabs = ['sessions', 'game', 'history'];
+        const idx = [...document.querySelectorAll('.tab')].indexOf(activeTab);
+        switchTab(tabs[idx]);
+      }
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = ''; // reset so same file can be re-selected
+}
+
+// ===== Tab Navigation =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['sessions','game','history'][i] === tab);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  
+  if (tab === 'history') renderHistory();
+  if (tab === 'game') renderGame();
+  if (tab === 'sessions') renderSessions();
+}
+
+// ===== Sessions =====
+function renderSessions() {
+  const list = document.getElementById('sessionsList');
+  const empty = document.getElementById('emptyState');
+  
+  if (state.sessions.length === 0) {
+    empty.style.display = 'block';
+    list.innerHTML = '';
+    return;
+  }
+  empty.style.display = 'none';
+  
+  const hasLive = state.sessions.some(s => s.status === 'live');
+  document.getElementById('liveBadge').style.display = hasLive ? 'block' : 'none';
+  
+  list.innerHTML = state.sessions.map((s, idx) => {
+    const playerChips = s.players.map(p => {
+      const net = (p.cashout !== null ? p.cashout : 0) - p.totalBuyin;
+      const cls = p.cashout !== null ? (net > 0 ? 'positive' : net < 0 ? 'negative' : 'zero') : 'zero';
+      return `<span class="player-chip">
+        ${p.name}
+        <span class="amount ${cls}">${p.cashout !== null ? (net > 0 ? '+' : '') + net : '在玩'}</span>
+      </span>`;
+    }).join('');
+
+    return `<div class="session-card ${s.status === 'live' ? 'live' : ''}" onclick="openSession(${idx})" style="position:relative">
+      <div class="session-header">
+        <div>
+          <div class="session-title">${s.name}</div>
+          <div class="session-meta">${s.date} · ${s.players.length}人</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${s.status === 'live' ? '<div class="live-badge"><span class="live-dot"></span>进行中</div>' : 
+            `<div style="font-family:'JetBrains Mono';font-size:12px;color:var(--text-muted)">已结束</div>`}
+          ${canEditSession(s) ? `<button class="delete-session-btn" onclick="event.stopPropagation();confirmDeleteSession(${idx})" title="删除牌局">🗑</button>` : ''}
+        </div>
+      </div>
+      <div class="player-chips">${playerChips}</div>
+      ${s.createdBy ? `<div style="font-size:10px;color:var(--text-muted);margin-top:8px;">创建者: ${s.createdBy}</div>` : ''}
+    </div>`;
+  }).reverse().join('');
+}
+
+function openSession(idx) {
+  state.currentSession = idx;
+  save();
+  switchTab('game');
+}
+
+// ===== Game =====
+function renderGame() {
+  const container = document.getElementById('gameContent');
+  if (state.currentSession === null || !state.sessions[state.currentSession]) {
+    container.innerHTML = '<div class="empty-state"><div class="emoji">👈</div><p>先选择或新建一个牌局</p></div>';
+    return;
+  }
+
+  const session = state.sessions[state.currentSession];
+  const totalChipsIn = session.players.reduce((sum, p) => sum + p.totalBuyin, 0);
+  const allSettled = session.players.every(p => p.cashout !== null);
+
+  let html = `
+    <div class="game-summary">
+      <h2>${session.name}</h2>
+      <div class="game-total">${totalChipsIn}</div>
+      <div class="game-info">
+        <span>总买入筹码</span>
+        <span>${session.players.length} 位玩家</span>
+        <span>${session.date}</span>
+      </div>
+      ${session.createdBy ? `<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">创建者: ${session.createdBy} ${session.createdBy === currentUser() ? '<span class="creator-tag">（你）</span>' : ''}</div>` : ''}
+    </div>
+    <div class="section-title">玩家明细</div>
+  `;
+
+  const hasEditPerm = canEditSession(session);
+
+  session.players.sort((a, b) => {
+    const netA = (a.cashout !== null ? a.cashout : 0) - a.totalBuyin;
+    const netB = (b.cashout !== null ? b.cashout : 0) - b.totalBuyin;
+    return netB - netA;
+  });
+
+  session.players.forEach((p, i) => {
+    const net = (p.cashout !== null ? p.cashout : 0) - p.totalBuyin;
+    const netClass = p.cashout !== null ? (net > 0 ? 'positive' : net < 0 ? 'negative' : '') : '';
+    const netDisplay = p.cashout !== null ? (net > 0 ? '+' + net : '' + net) : '—';
+    const color = getColor(p.name);
+
+    html += `
+      <div class="player-row ${netClass}">
+        <div class="player-info">
+          ${avatarHTML(p.name, { size: 36, radius: 10, fontSize: 14, clickable: true })}
+          <div>
+            <div class="player-name">${p.name}</div>
+            <div class="player-buyin">买入 ${p.totalBuyin} · ${p.buyins}次${(() => { const ai = getPlayerAllinStats(session, p.name); return ai.total > 0 ? ` · 🔥${ai.total}次All In` : ''; })()}${(() => { const gh = getPlayerGoodHandCount(session, p.name); return gh > 0 ? ` · 🃏${gh}次好牌` : ''; })()}${p.cashout !== null ? ' · 已结算' : ''}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <div class="player-net">
+            <div class="net-value ${netClass || 'zero'}">${netDisplay}</div>
+            <div class="net-label">${p.cashout !== null ? '盈亏' : '未结算'}</div>
+          </div>
+          ${session.status === 'live' && hasEditPerm ? `
+          <div class="player-actions">
+            <button class="action-btn buy-in" onclick="showBuyinModal(${i})" title="追加买入">＋</button>
+            ${p.cashout === null ? 
+              `<button class="action-btn cash-out" onclick="showCashoutModal(${i})" title="结算">💰</button>` : 
+              `<button class="action-btn" onclick="showCashoutModal(${i})" title="重新结算" style="font-size:12px;">✏️</button>`}
+          </div>` : ''}
+        </div>
+      </div>
+    `;
+  });
+
+  if (session.status === 'live') {
+    // Balance check
+    const totalOut = session.players.reduce((s, p) => s + (p.cashout !== null ? p.cashout : 0), 0);
+    const settled = session.players.filter(p => p.cashout !== null).length;
+    const diff = totalChipsIn - totalOut;
+    
+    if (allSettled) {
+      const balanced = diff === 0;
+      html += `<div style="background:${balanced ? 'var(--accent-dim)' : 'var(--red-dim)'};border:1px solid ${balanced ? 'var(--accent)' : 'var(--red)'};border-radius:var(--radius);padding:14px 16px;margin-top:8px;text-align:center;">
+        <div style="font-size:13px;font-weight:600;color:${balanced ? 'var(--accent)' : 'var(--red)'}">
+          ${balanced ? '✅ 筹码平衡，可以结束牌局' : `⚠️ 筹码不平衡！差额 ${diff}`}
+        </div>
+        ${!balanced ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:4px">总买入 ${totalChipsIn} · 总结算 ${totalOut}</div>` : ''}
+      </div>`;
+    } else {
+      html += `<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:8px;text-align:center;">
+        <div style="font-size:12px;color:var(--text-secondary)">已结算 ${settled}/${session.players.length} 人</div>
+      </div>`;
+    }
+
+    // All-In log
+    const allins = session.allins || [];
+    html += `<div class="section-title" style="margin-top:20px;">🔥 All In 记录</div>`;
+    if (allins.length > 0) {
+      allins.forEach((a, ai) => {
+        html += renderAllinCard(a, ai, hasEditPerm);
+      });
+    } else {
+      html += `<div style="text-align:center;padding:16px;font-size:12px;color:var(--text-muted);">还没有 All In 记录</div>`;
+    }
+
+    // Good Hands log
+    const goodHands = session.goodHands || [];
+    html += `<div class="section-title" style="margin-top:20px;">🃏 好牌记录</div>`;
+    if (goodHands.length > 0) {
+      goodHands.forEach((h, hi) => {
+        html += renderGoodHandCard(h, hi, hasEditPerm);
+      });
+    } else {
+      html += `<div style="text-align:center;padding:16px;font-size:12px;color:var(--text-muted);">还没有好牌记录</div>`;
+    }
+
+    // Moments gallery
+    const moments = session.moments || [];
+    if (moments.length > 0) {
+      html += `<div class="section-title" style="margin-top:20px;">📸 精彩瞬间</div>`;
+      html += `<div class="moments-grid">`;
+      moments.forEach((m, mi) => {
+        html += renderMomentCard(m, mi, hasEditPerm);
+      });
+      html += `</div>`;
+    }
+
+    html += `<div style="height:80px"></div>`;
+    if (!isLoggedIn()) {
+      html += `<div style="text-align:center;padding:16px;font-size:12px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;">
+        🔒 登录后可以记录 All In、好牌和精彩瞬间
+      </div>`;
+    } else if (!hasEditPerm) {
+      html += `<div style="text-align:center;padding:16px;font-size:12px;color:var(--text-muted);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;">
+        🔒 买入/结算/加人/结束牌局仅创建者（${session.createdBy || '未知'}）可操作
+      </div>`;
+    }
+    html += `<div class="fab-group">`;
+    if (hasEditPerm) {
+      html += `<button class="fab fab-secondary" onclick="showAddToGameModal()">👤 加人</button>`;
+    }
+    if (isLoggedIn()) {
+      html += `<button class="fab fab-secondary" onclick="showAllinModal()">🔥</button>`;
+      html += `<button class="fab fab-secondary" onclick="showGoodHandModal()">🃏</button>`;
+      html += `<button class="fab fab-secondary" onclick="showMomentTypeModal()">📸</button>`;
+    }
+    if (allSettled && hasEditPerm) {
+      html += `<button class="fab fab-primary" onclick="endSession()">🏁 结束牌局</button>`;
+    }
+    html += `</div>`;
+  } else {
+    // Ended session: show all-in log read-only
+    const allins = session.allins || [];
+    if (allins.length > 0) {
+      html += `<div class="section-title" style="margin-top:20px;">🔥 All In 记录</div>`;
+      allins.forEach((a, ai) => {
+        html += renderAllinCard(a, ai, false);
+      });
+    }
+
+    // Ended session: show good hands read-only
+    const goodHands = session.goodHands || [];
+    if (goodHands.length > 0) {
+      html += `<div class="section-title" style="margin-top:20px;">🃏 好牌记录</div>`;
+      goodHands.forEach((h, hi) => {
+        html += renderGoodHandCard(h, hi, false);
+      });
+    }
+
+    // Ended session: still show moments read-only
+    const moments = session.moments || [];
+    if (moments.length > 0) {
+      html += `<div class="section-title" style="margin-top:20px;">📸 精彩瞬间</div>`;
+      html += `<div class="moments-grid">`;
+      moments.forEach((m, mi) => {
+        html += renderMomentCard(m, mi, false);
+      });
+      html += `</div>`;
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+// ===== Buy-in =====
+let buyinPlayerIdx = null;
+
+function showBuyinModal(playerIdx) {
+  buyinPlayerIdx = playerIdx;
+  const session = state.sessions[state.currentSession];
+  const player = session.players[playerIdx];
+  document.getElementById('buyinTitle').textContent = `💰 ${player.name} 买入`;
+  
+  const presets = [session.defaultBuyin, session.defaultBuyin * 2, session.defaultBuyin * 5];
+  document.getElementById('buyinPresets').innerHTML = presets.map(v => 
+    `<button class="chip-preset" onclick="selectBuyinPreset(this, ${v})">${v}</button>`
+  ).join('');
+  document.getElementById('buyinAmount').value = session.defaultBuyin;
+  
+  document.getElementById('buyinModal').classList.add('show');
+}
+
+function selectBuyinPreset(el, val) {
+  el.parentElement.querySelectorAll('.chip-preset').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('buyinAmount').value = val;
+}
+
+function confirmBuyin() {
+  const amount = parseInt(document.getElementById('buyinAmount').value);
+  if (!amount || amount <= 0) return;
+  
+  const player = state.sessions[state.currentSession].players[buyinPlayerIdx];
+  player.totalBuyin += amount;
+  player.buyins += 1;
+  
+  save();
+  closeModal('buyinModal');
+  renderGame();
+}
+
+// ===== Cash-out =====
+let cashoutPlayerIdx = null;
+
+function showCashoutModal(playerIdx) {
+  cashoutPlayerIdx = playerIdx;
+  const player = state.sessions[state.currentSession].players[playerIdx];
+  const isResettle = player.cashout !== null;
+  document.getElementById('cashoutInfo').innerHTML = isResettle 
+    ? `${player.name} 总买入 ${player.totalBuyin} 筹码<br><span style="color:var(--gold);font-size:12px">上次结算: ${player.cashout}，盈亏 ${player.cashout - player.totalBuyin > 0 ? '+' : ''}${player.cashout - player.totalBuyin}</span>`
+    : `${player.name} 总买入 ${player.totalBuyin} 筹码`;
+  document.getElementById('cashoutAmount').value = isResettle ? player.cashout : '';
+  document.getElementById('cashoutAmount').placeholder = isResettle ? '输入修正后的筹码' : '输入剩余筹码';
+  document.getElementById('cashoutModal').querySelector('h3').textContent = isResettle ? '✏️ 重新结算' : '🏦 结算';
+  document.getElementById('cashoutModal').classList.add('show');
+}
+
+function confirmCashout() {
+  const amount = parseInt(document.getElementById('cashoutAmount').value);
+  if (amount === undefined || amount === null || isNaN(amount) || amount < 0) return;
+  
+  state.sessions[state.currentSession].players[cashoutPlayerIdx].cashout = amount;
+  save();
+  closeModal('cashoutModal');
+  renderGame();
+}
+
+// ===== New Session =====
+let selectedPlayers = new Set();
+let selectedBuyin = 200;
+
+function showNewSessionModal() {
+  selectedPlayers = new Set();
+  renderPlayerSelectList();
+  document.getElementById('sessionName').value = '';
+  document.getElementById('newPlayerInput').value = '';
+  document.getElementById('newSessionModal').classList.add('show');
+}
+
+function renderPlayerSelectList() {
+  const list = document.getElementById('playerSelectList');
+  list.innerHTML = state.players.map(name => `
+    <div class="player-select-item ${selectedPlayers.has(name) ? 'selected' : ''}" onclick="togglePlayer('${name}')">
+      <div class="check">✓</div>
+      ${avatarHTML(name, { size: 28, radius: 7, fontSize: 12 })}
+      <span style="font-size:14px">${name}</span>
+    </div>
+  `).join('');
+}
+
+function togglePlayer(name) {
+  if (selectedPlayers.has(name)) selectedPlayers.delete(name);
+  else selectedPlayers.add(name);
+  renderPlayerSelectList();
+}
+
+function addNewPlayerFromInput() {
+  const input = document.getElementById('newPlayerInput');
+  const name = input.value.trim();
+  if (!name) return;
+  if (!state.players.includes(name)) {
+    state.players.push(name);
+    save();
+  }
+  selectedPlayers.add(name);
+  input.value = '';
+  renderPlayerSelectList();
+}
+
+function selectPreset(el, val) {
+  el.parentElement.querySelectorAll('.chip-preset').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedBuyin = val;
+}
+
+function createSession() {
+  if (selectedPlayers.size < 2) { alert('至少选择2位玩家'); return; }
+  
+  const now = new Date();
+  const session = {
+    name: document.getElementById('sessionName').value || `牌局 #${state.sessions.length + 1}`,
+    date: `${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,
+    status: 'live',
+    defaultBuyin: selectedBuyin,
+    createdBy: currentUser(),
+    players: [...selectedPlayers].map(name => ({
+      name,
+      totalBuyin: selectedBuyin,
+      buyins: 1,
+      cashout: null,
+    })),
+  };
+
+  state.sessions.push(session);
+  state.currentSession = state.sessions.length - 1;
+  save();
+  closeModal('newSessionModal');
+  switchTab('game');
+}
+
+function endSession() {
+  const session = state.sessions[state.currentSession];
+  const totalIn = session.players.reduce((s, p) => s + p.totalBuyin, 0);
+  const totalOut = session.players.reduce((s, p) => s + (p.cashout || 0), 0);
+  
+  if (totalIn !== totalOut) {
+    showEndConfirmModal(totalIn, totalOut);
+    return;
+  }
+  
+  session.status = 'ended';
+  save();
+  showCelebration(session);
+}
+
+function showEndConfirmModal(totalIn, totalOut) {
+  document.getElementById('endConfirmBody').innerHTML = `
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:36px;margin-bottom:8px">⚠️</div>
+      <div style="font-size:15px;font-weight:600;color:var(--red);margin-bottom:12px">筹码不平衡</div>
+      <div style="display:flex;justify-content:center;gap:20px;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-secondary)">
+        <span>买入 ${totalIn}</span>
+        <span>结算 ${totalOut}</span>
+        <span style="color:var(--red)">差 ${totalIn - totalOut}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:12px">请检查各玩家结算数字是否正确</div>
+    </div>
+  `;
+  document.getElementById('endConfirmModal').classList.add('show');
+}
+
+function forceEndSession() {
+  const session = state.sessions[state.currentSession];
+  session.status = 'ended';
+  save();
+  closeModal('endConfirmModal');
+  showCelebration(session);
+}
+
+// ===== Celebration Animation =====
+function showCelebration(session) {
+  const players = [...session.players].sort((a, b) => {
+    const na = (a.cashout || 0) - a.totalBuyin;
+    const nb = (b.cashout || 0) - b.totalBuyin;
+    return nb - na;
+  });
+
+  const winner = players[0];
+  const loser = players[players.length - 1];
+  const winnerNet = (winner.cashout || 0) - winner.totalBuyin;
+  const loserNet = (loser.cashout || 0) - loser.totalBuyin;
+
+  const middle = players.slice(1, -1);
+  let standingsHtml = middle.map((p, i) => {
+    const net = (p.cashout || 0) - p.totalBuyin;
+    const cls = net > 0 ? 'positive' : net < 0 ? 'negative' : 'zero';
+    const ai = getPlayerAllinStats(session, p.name);
+    const gh = getPlayerGoodHandCount(session, p.name);
+    const aiStr = ai.total > 0 ? `<span style="font-size:10px;color:var(--gold);margin-left:6px;">🔥${ai.total}</span>` : '';
+    const ghStr = gh > 0 ? `<span style="font-size:10px;color:#8b5cf6;margin-left:4px;">🃏${gh}</span>` : '';
+    return `<div class="celeb-standing-row">
+      <span class="rank">#${i + 2}</span>
+      <span class="name">${p.name}${aiStr}${ghStr}</span>
+      <span class="net ${cls}">${net > 0 ? '+' : ''}${net}</span>
+    </div>`;
+  }).join('');
+
+  const winnerAllin = getPlayerAllinStats(session, winner.name);
+  const loserAllin = getPlayerAllinStats(session, loser.name);
+  const winnerGH = getPlayerGoodHandCount(session, winner.name);
+  const loserGH = getPlayerGoodHandCount(session, loser.name);
+
+  const winnerAvatarInner = state.avatars[winner.name]
+    ? `<img src="${state.avatars[winner.name]}" style="width:80px;height:80px;border-radius:20px;object-fit:cover;display:block;" />`
+    : winner.name[0];
+  const winnerAvatarStyle = state.avatars[winner.name] ? '' : `style="background:${getColor(winner.name)}"`;
+
+  const loserAvatarInner = state.avatars[loser.name]
+    ? `<img src="${state.avatars[loser.name]}" style="width:56px;height:56px;border-radius:14px;object-fit:cover;display:block;" />`
+    : loser.name[0];
+  const loserAvatarStyle = state.avatars[loser.name] ? '' : `style="background:${getColor(loser.name)}"`;
+
+  document.getElementById('celebContent').innerHTML = `
+    <div class="celeb-title">🏁 牌局结束</div>
+    <div class="celeb-winner">
+      <div class="celeb-avatar-wrap">
+        <div class="celeb-winner-glow"></div>
+        <div class="celeb-avatar" ${winnerAvatarStyle}>${winnerAvatarInner}</div>
+        <div class="celeb-hands">🫲  🫱</div>
+        <div class="celeb-crown">👑</div>
+      </div>
+      <div class="celeb-name">${winner.name}</div>
+      <div class="celeb-net">+${winnerNet}</div>
+      <div class="celeb-label">今晚最大赢家${winnerAllin.total > 0 ? ` · 🔥${winnerAllin.total}次All In（${winnerAllin.wins}胜）` : ''}${winnerGH > 0 ? ` · 🃏${winnerGH}次好牌` : ''}</div>
+    </div>
+    <div class="celeb-standings">${standingsHtml}</div>
+    <div class="celeb-loser">
+      <div class="celeb-avatar-wrap">
+        <div class="celeb-avatar" ${loserAvatarStyle}>${loserAvatarInner}</div>
+        <div class="celeb-clown">🤡</div>
+        <div class="celeb-jester">🃏</div>
+      </div>
+      <div class="celeb-name">${loser.name}</div>
+      <div class="celeb-net">${loserNet}</div>
+      <div class="celeb-label">本场丑角 🤡${loserAllin.total > 0 ? ` · 🔥${loserAllin.total}次All In（${loserAllin.wins}胜）` : ''}${loserGH > 0 ? ` · 🃏${loserGH}次好牌` : ''}</div>
+    </div>
+    <button class="celeb-close" onclick="closeCelebration()">👋 散场</button>
+  `;
+
+  spawnSparkles();
+  document.getElementById('celebrationOverlay').classList.add('show');
+
+  // === Sound timeline (synced with CSS animations) ===
+  // Winner: hands appear@0.8s, crown held@1.2s, crown placed@2.0s, hands leave@2.8s
+  setTimeout(() => celebSound('drumroll'), 400);
+  setTimeout(() => celebSound('applause'), 1500);
+  setTimeout(() => celebSound('cheer'), 2200);
+  setTimeout(() => celebSound('shimmer'), 2600);
+  // Loser: appears@3.2s, jester drops@3.5s, avatar shrinks@4.2s, clown pops@4.6s
+  setTimeout(() => celebSound('laugh'), 4000);
+  setTimeout(() => celebSound('boo'), 4800);
+  setTimeout(() => celebSound('cry'), 5500);
+}
+
+// ===== Web Audio Celebration Sounds =====
+let _celebCtx = null;
+function getCelebCtx() {
+  if (!_celebCtx) try { _celebCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  return _celebCtx;
+}
+
+function celebSound(type) {
+  const ctx = getCelebCtx();
+  if (!ctx) return;
+  try { _celebSounds[type](ctx); } catch(e) {}
+}
+
+const _celebSounds = {
+  drumroll(ctx) {
+    for (let i = 0; i < 24; i++) {
+      const t = ctx.currentTime + i * 0.035;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = 180 + Math.random() * 120;
+      g.gain.setValueAtTime(0.06 + i * 0.003, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.03);
+    }
+  },
+  applause(ctx) {
+    const dur = 2.5, buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const env = Math.sin(i / d.length * Math.PI) * 0.12;
+      d[i] = (Math.random() * 2 - 1) * env * (1 + 0.4 * Math.sin(i * 0.008));
+    }
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 0.4;
+    s.connect(f).connect(ctx.destination); s.start(ctx.currentTime);
+  },
+  cheer(ctx) {
+    [400, 533, 667, 800].forEach((fr, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(fr, ctx.currentTime);
+      o.frequency.linearRampToValueAtTime(fr * 1.35, ctx.currentTime + 0.5);
+      g.gain.setValueAtTime(0.035, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.055, ctx.currentTime + 0.25);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.04); o.stop(ctx.currentTime + 0.7);
+    });
+  },
+  shimmer(ctx) {
+    // Crown placement: magical ding + sparkle
+    const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(1200, ctx.currentTime);
+    o1.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + 0.12);
+    g1.gain.setValueAtTime(0.14, ctx.currentTime);
+    g1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+    o1.connect(g1).connect(ctx.destination); o1.start(ctx.currentTime); o1.stop(ctx.currentTime + 0.7);
+    const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.type = 'sine'; o2.frequency.value = 3200;
+    g2.gain.setValueAtTime(0.07, ctx.currentTime + 0.08);
+    g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    o2.connect(g2).connect(ctx.destination); o2.start(ctx.currentTime + 0.08); o2.stop(ctx.currentTime + 0.45);
+  },
+  laugh(ctx) {
+    for (let i = 0; i < 6; i++) {
+      const t = ctx.currentTime + i * 0.22;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(480 - i * 25, t);
+      o.frequency.linearRampToValueAtTime(330 - i * 25, t + 0.12);
+      g.gain.setValueAtTime(0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.18);
+    }
+  },
+  boo(ctx) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(130, ctx.currentTime);
+    o.frequency.linearRampToValueAtTime(75, ctx.currentTime + 1);
+    g.gain.setValueAtTime(0.09, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.5);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 350;
+    o.connect(f).connect(g).connect(ctx.destination); o.start(ctx.currentTime); o.stop(ctx.currentTime + 1.2);
+  },
+  cry(ctx) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(750, ctx.currentTime);
+    o.frequency.linearRampToValueAtTime(350, ctx.currentTime + 1.6);
+    lfo.frequency.value = 6; lg.gain.value = 25;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(0.09, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 1);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.8);
+    o.connect(g).connect(ctx.destination);
+    o.start(ctx.currentTime); lfo.start(ctx.currentTime);
+    o.stop(ctx.currentTime + 1.8); lfo.stop(ctx.currentTime + 1.8);
+  }
+};
+
+function spawnSparkles() {
+  const container = document.getElementById('sparkleContainer');
+  container.innerHTML = '';
+  const colors = ['#00e5a0', '#ffc857', '#6366f1', '#ec4899', '#3b82f6', '#ff4d6a'];
+
+  for (let i = 0; i < 50; i++) {
+    const sparkle = document.createElement('div');
+    sparkle.className = 'sparkle';
+    const x = Math.random() * 100;
+    const startY = 60 + Math.random() * 40;
+    const size = 2 + Math.random() * 4;
+    const duration = 2 + Math.random() * 3;
+    const delay = Math.random() * 3;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    sparkle.style.cssText = `
+      left: ${x}%;
+      bottom: ${startY}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color};
+      box-shadow: 0 0 ${size * 2}px ${color};
+      animation-duration: ${duration}s;
+      animation-delay: ${delay}s;
+    `;
+    container.appendChild(sparkle);
+  }
+}
+
+function closeCelebration() {
+  document.getElementById('celebrationOverlay').classList.remove('show');
+  // Stop audio
+  if (_celebCtx) { try { _celebCtx.close(); } catch(e) {} _celebCtx = null; }
+  renderGame();
+  switchTab('sessions');
+}
+
+// ===== Manage Players =====
+function showManagePlayersModal() {
+  renderManagedPlayers();
+  document.getElementById('manageNewPlayer').value = '';
+  document.getElementById('managePlayersModal').classList.add('show');
+}
+
+function renderManagedPlayers() {
+  document.getElementById('managedPlayersList').innerHTML = state.players.map(name => {
+    const src = state.avatars[name];
+    const avatarPart = src 
+      ? `<img src="${src}" style="width:20px;height:20px;border-radius:5px;object-fit:cover;vertical-align:middle;" />`
+      : `<span style="color:${getColor(name)}">${name[0]}</span>`;
+    return `<span class="player-chip" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+      ${avatarPart} ${name}
+      <span onclick="removeManagedPlayer('${name}')" style="opacity:0.5;margin-left:2px">✕</span>
+      <span onclick="event.stopPropagation();triggerAvatarUpload('${name}')" style="opacity:0.4;font-size:10px;" title="换头像">📷</span>
+    </span>`;
+  }).join('');
+}
+
+function addManagedPlayer() {
+  const input = document.getElementById('manageNewPlayer');
+  const name = input.value.trim();
+  if (!name || state.players.includes(name)) return;
+  state.players.push(name);
+  save();
+  input.value = '';
+  renderManagedPlayers();
+}
+
+function removeManagedPlayer(name) {
+  state.players = state.players.filter(p => p !== name);
+  save();
+  renderManagedPlayers();
+}
+
+// ===== History =====
+function renderHistory() {
+  const container = document.getElementById('historyContent');
+  
+  // Aggregate all player stats
+  const stats = {};
+  let totalSessions = 0;
+  
+  state.sessions.forEach(s => {
+    if (s.status !== 'ended') return;
+    totalSessions++;
+    s.players.forEach(p => {
+      if (!stats[p.name]) stats[p.name] = { sessions: 0, totalNet: 0, biggestWin: 0, biggestLoss: 0 };
+      const net = (p.cashout || 0) - p.totalBuyin;
+      stats[p.name].sessions++;
+      stats[p.name].totalNet += net;
+      stats[p.name].biggestWin = Math.max(stats[p.name].biggestWin, net);
+      stats[p.name].biggestLoss = Math.min(stats[p.name].biggestLoss, net);
+    });
+  });
+
+  if (totalSessions === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="emoji">📊</div><p>还没有已结束的牌局<br>打完一局就能看到统计了</p></div>';
+    return;
+  }
+
+  const sorted = Object.entries(stats).sort((a, b) => b[1].totalNet - a[1].totalNet);
+  const topWin = sorted[0];
+  const topLoss = sorted[sorted.length - 1];
+
+  let html = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">总场次</div>
+        <div class="stat-value" style="color:var(--text-primary)">${totalSessions}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">参与玩家</div>
+        <div class="stat-value" style="color:var(--text-primary)">${Object.keys(stats).length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最大赢家</div>
+        <div class="stat-value" style="color:var(--accent)">${topWin ? topWin[0] : '-'}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最大输家</div>
+        <div class="stat-value" style="color:var(--red)">${topLoss ? topLoss[0] : '-'}</div>
+      </div>
+    </div>
+    <div class="section-title">累计排行</div>
+  `;
+
+  sorted.forEach(([name, s], i) => {
+    const rankClass = i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : '';
+    const netClass = s.totalNet > 0 ? 'positive' : s.totalNet < 0 ? 'negative' : '';
+    
+    html += `
+      <div class="leaderboard-row">
+        <div class="rank ${rankClass}">#${i + 1}</div>
+        ${avatarHTML(name, { size: 32, radius: 8, fontSize: 13 })}
+        <div class="lb-info">
+          <div class="lb-name">${name}</div>
+          <div class="lb-sessions">${s.sessions}场 · 最高${s.biggestWin > 0 ? '+' + s.biggestWin : s.biggestWin}</div>
+        </div>
+        <div class="lb-net" style="color:${s.totalNet > 0 ? 'var(--accent)' : s.totalNet < 0 ? 'var(--red)' : 'var(--text-muted)'}">
+          ${s.totalNet > 0 ? '+' : ''}${s.totalNet}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+// ===== Modal Helpers =====
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('show');
+  });
+});
+
+// ===== Delete Session =====
+let deleteTargetIdx = null;
+
+function confirmDeleteSession(idx) {
+  deleteTargetIdx = idx;
+  const s = state.sessions[idx];
+  document.getElementById('deleteSessionTitle').textContent = `删除「${s.name}」？`;
+  document.getElementById('deleteSessionInfo').textContent = `${s.date} · ${s.players.length}人 · ${s.status === 'live' ? '进行中' : '已结束'}`;
+  document.getElementById('deleteSessionModal').classList.add('show');
+}
+
+function doDeleteSession() {
+  if (deleteTargetIdx === null) return;
+  state.sessions.splice(deleteTargetIdx, 1);
+  // Fix currentSession reference
+  if (state.currentSession === deleteTargetIdx) {
+    state.currentSession = null;
+  } else if (state.currentSession > deleteTargetIdx) {
+    state.currentSession--;
+  }
+  save();
+  closeModal('deleteSessionModal');
+  renderSessions();
+  deleteTargetIdx = null;
+}
+
+// ===== Data Management =====
+function showDataModal() {
+  document.getElementById('importResult').innerHTML = '';
+  document.getElementById('dataModal').classList.add('show');
+}
+
+function exportData() {
+  const exportObj = {
+    _format: '你是什么葫芦_v1',
+    _exportedAt: new Date().toISOString(),
+    players: state.players,
+    sessions: state.sessions,
+    avatars: state.avatars,
+  };
+  downloadJSON(exportObj, `你是什么葫芦_全部记录_${formatDateFile()}.json`);
+  document.getElementById('importResult').innerHTML = `
+    <div style="padding:10px 14px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);">
+      ✅ 已导出 ${state.sessions.length} 场牌局
+    </div>`;
+}
+
+function exportSingleSession() {
+  if (state.currentSession === null || !state.sessions[state.currentSession]) {
+    document.getElementById('importResult').innerHTML = `
+      <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+        ⚠️ 请先在「记分台」打开一个牌局
+      </div>`;
+    return;
+  }
+  const s = state.sessions[state.currentSession];
+  const exportObj = {
+    _format: '你是什么葫芦_v1',
+    _exportedAt: new Date().toISOString(),
+    _singleSession: true,
+    players: s.players.map(p => p.name),
+    sessions: [s],
+    avatars: {},
+  };
+  // Only include relevant avatars
+  s.players.forEach(p => {
+    if (state.avatars[p.name]) exportObj.avatars[p.name] = state.avatars[p.name];
+  });
+  downloadJSON(exportObj, `你是什么葫芦_${s.name}_${formatDateFile()}.json`);
+  document.getElementById('importResult').innerHTML = `
+    <div style="padding:10px 14px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);">
+      ✅ 已导出「${s.name}」
+    </div>`;
+}
+
+function downloadJSON(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function formatDateFile() {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function triggerImport() {
+  document.getElementById('importFileInput').click();
+}
+
+function handleImportFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      
+      if (data._format !== '你是什么葫芦_v1') {
+        document.getElementById('importResult').innerHTML = `
+          <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+            ❌ 文件格式不正确，请选择 你是什么葫芦 导出的 JSON 文件
+          </div>`;
+        return;
+      }
+
+      let importedSessions = 0;
+      let importedPlayers = 0;
+      let importedAvatars = 0;
+
+      // Merge players (deduplicate)
+      if (data.players && Array.isArray(data.players)) {
+        data.players.forEach(name => {
+          if (!state.players.includes(name)) {
+            state.players.push(name);
+            importedPlayers++;
+          }
+        });
+      }
+
+      // Merge sessions (check for duplicates by name+date)
+      if (data.sessions && Array.isArray(data.sessions)) {
+        const existingKeys = new Set(state.sessions.map(s => `${s.name}|${s.date}`));
+        data.sessions.forEach(s => {
+          const key = `${s.name}|${s.date}`;
+          if (!existingKeys.has(key)) {
+            state.sessions.push(s);
+            existingKeys.add(key);
+            importedSessions++;
+          }
+        });
+      }
+
+      // Merge avatars (don't overwrite existing)
+      if (data.avatars && typeof data.avatars === 'object') {
+        Object.entries(data.avatars).forEach(([name, src]) => {
+          if (!state.avatars[name]) {
+            state.avatars[name] = src;
+            importedAvatars++;
+          }
+        });
+      }
+
+      save();
+      renderSessions();
+
+      document.getElementById('importResult').innerHTML = `
+        <div style="padding:10px 14px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);">
+          ✅ 导入成功！新增 ${importedSessions} 场牌局、${importedPlayers} 位玩家、${importedAvatars} 个头像
+          ${importedSessions === 0 && data.sessions.length > 0 ? '<br>（已存在的牌局自动跳过）' : ''}
+        </div>`;
+    } catch (err) {
+      document.getElementById('importResult').innerHTML = `
+        <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+          ❌ 解析失败：${err.message}
+        </div>`;
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+// ===== All-In Records =====
+let allinSelectedPlayer = '';
+let allinSelectedOpponent = '';
+let allinWon = true;
+const RANKS = ['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+const SUITS = ['♠','♥','♣','♦'];
+const SUIT_CLASS = {'♠':'suit-spade','♥':'suit-heart','♣':'suit-club','♦':'suit-diamond'};
+const SUIT_COLOR = {'♠':'#e8edf5','♥':'#ff4d6a','♣':'#00e5a0','♦':'#3b82f6'};
+
+// Card state: arrays of {rank, suit} or null
+let allinPlayerCards = [null, null];
+let allinOpponentCards = [null, null];
+let allinBoardCards = [null, null, null, null, null];
+let ghHandCards = [null, null];
+let ghBoardCards = [null, null, null, null, null];
+
+// Picker state
+let pickerTarget = ''; // 'player' | 'opponent' | 'board' | 'goodhand' | 'goodboard'
+let pickerIndex = 0;
+let pickerSuit = '♠';
+
+// Active picker context ('allin' or 'goodhand')
+let activePickerContext = 'allin';
+
+function showAllinModal() {
+  const session = state.sessions[state.currentSession];
+  if (!session) return;
+
+  allinSelectedPlayer = '';
+  allinSelectedOpponent = '';
+  allinWon = true;
+  allinPlayerCards = [null, null];
+  allinOpponentCards = [null, null];
+  allinBoardCards = [null, null, null, null, null];
+  activePickerContext = 'allin';
+
+  // Reset avatar rings
+  updateQuickAvatar('allinP1', '', '?', '选玩家');
+  updateQuickAvatar('allinP2', '', '?', '选对手');
+  document.getElementById('allinP1Ring').classList.remove('selected');
+  document.getElementById('allinP2Ring').classList.remove('selected');
+  document.getElementById('quickPlayerPickerTray').style.display = 'none';
+  document.getElementById('inlineCardPicker').style.display = 'none';
+
+  // Reset toggle
+  document.getElementById('allinWinOpt').classList.add('active');
+  document.getElementById('allinLoseOpt').classList.remove('active');
+  document.getElementById('allinPot').value = '';
+  document.getElementById('allinNote').value = '';
+
+  renderCardSlots();
+  document.getElementById('allinModal').classList.add('show');
+}
+
+// Quick player picker for avatar circles
+let quickPickerTarget = '';
+
+function showQuickPlayerPicker(target) {
+  quickPickerTarget = target;
+  const session = state.sessions[state.currentSession];
+  const names = session.players.map(p => p.name);
+
+  // Determine which tray to use
+  const isAllin = target.startsWith('allin');
+  const trayId = isAllin ? 'quickPlayerPickerTray' : 'quickPlayerPickerTray2';
+  const listId = isAllin ? 'quickPlayerPickerList' : 'quickPlayerPickerList2';
+
+  const tray = document.getElementById(trayId);
+  document.getElementById(listId).innerHTML = names.map(name => {
+    const src = state.avatars[name];
+    const inner = src ? `<img src="${src}" />` : name[0];
+    return `<div class="quick-picker-item" onclick="pickQuickPlayer('${name.replace(/'/g, "\\'")}')">
+      <div class="qp-avatar" style="background:${getColor(name)}">${inner}</div>
+      <div class="qp-name">${name}</div>
+    </div>`;
+  }).join('');
+
+  tray.style.display = tray.style.display === 'none' ? 'block' : 'none';
+}
+
+function pickQuickPlayer(name) {
+  const src = state.avatars[name];
+  const inner = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />` : name[0];
+
+  if (quickPickerTarget === 'allinP1') {
+    allinSelectedPlayer = name;
+    updateQuickAvatar('allinP1', getColor(name), inner, name);
+    document.getElementById('allinP1Ring').classList.add('selected');
+    document.getElementById('allinP1HandLabel').textContent = name;
+    document.getElementById('quickPlayerPickerTray').style.display = 'none';
+  } else if (quickPickerTarget === 'allinP2') {
+    allinSelectedOpponent = name;
+    updateQuickAvatar('allinP2', getColor(name), inner, name);
+    document.getElementById('allinP2Ring').classList.add('selected');
+    document.getElementById('allinP2HandLabel').textContent = name;
+    document.getElementById('quickPlayerPickerTray').style.display = 'none';
+  } else if (quickPickerTarget === 'ghPlayer') {
+    ghSelectedPlayer = name;
+    updateQuickAvatar('ghPlayer', getColor(name), inner, name);
+    document.getElementById('ghPlayerRing').classList.add('selected');
+    document.getElementById('quickPlayerPickerTray2').style.display = 'none';
+  }
+}
+
+function updateQuickAvatar(prefix, color, inner, nameText) {
+  const avatar = document.getElementById(prefix + 'Avatar');
+  avatar.style.background = color || 'var(--bg-surface)';
+  avatar.innerHTML = inner;
+  document.getElementById(prefix + 'Name').textContent = nameText;
+}
+
+function toggleAllinResult() {
+  allinWon = !allinWon;
+  document.getElementById('allinWinOpt').classList.toggle('active', allinWon);
+  document.getElementById('allinLoseOpt').classList.toggle('active', !allinWon);
+}
+
+// Inline card picker (no separate modal)
+function openCardPicker(target, index) {
+  pickerTarget = target;
+  pickerIndex = index;
+  pickerSuit = '♠';
+
+  // Show inline picker in the right context
+  const isGH = target === 'goodhand' || target === 'goodboard';
+  const pickerId = isGH ? 'inlineCardPicker2' : 'inlineCardPicker';
+  const gridId = isGH ? 'cardPickerGrid2' : 'cardPickerGrid';
+  activePickerContext = isGH ? 'goodhand' : 'allin';
+
+  // Reset suit tabs
+  const picker = document.getElementById(pickerId);
+  picker.querySelectorAll('.suit-tab').forEach(t => t.classList.toggle('active', t.dataset.suit === '♠'));
+
+  renderCardPickerTo(gridId);
+  picker.style.display = picker.style.display === 'block' ? 'none' : 'block';
+
+  // Scroll picker into view
+  setTimeout(() => picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+function switchSuit(suit) {
+  pickerSuit = suit;
+  // Update active tab in the current context picker
+  const pickerId = activePickerContext === 'goodhand' ? 'inlineCardPicker2' : 'inlineCardPicker';
+  document.getElementById(pickerId).querySelectorAll('.suit-tab').forEach(t => t.classList.toggle('active', t.dataset.suit === suit));
+  const gridId = activePickerContext === 'goodhand' ? 'cardPickerGrid2' : 'cardPickerGrid';
+  renderCardPickerTo(gridId);
+}
+
+function renderCardPicker() {
+  renderCardPickerTo('cardPickerGrid');
+}
+
+function renderCardPickerTo(gridId) {
+  const usedCards = getAllUsedCards();
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  const suitColor = {'♠':'#1a1a2e','♥':'#cc0000','♣':'#1a1a2e','♦':'#cc0000'};
+  grid.innerHTML = RANKS.map(rank => {
+    const key = rank + pickerSuit;
+    const used = usedCards.has(key);
+    return `<div class="card-pick-btn ${used ? 'used' : ''}" style="color:${suitColor[pickerSuit]}" 
+      onclick="pickCard('${rank}','${pickerSuit}')">${rank}<br><span style='font-size:12px;'>${pickerSuit}</span></div>`;
+  }).join('');
+}
+
+function getAllUsedCards() {
+  const used = new Set();
+  [allinPlayerCards, allinOpponentCards, allinBoardCards, ghHandCards, ghBoardCards].forEach(arr => {
+    arr.forEach(c => { if (c) used.add(c.rank + c.suit); });
+  });
+  return used;
+}
+
+function pickCard(rank, suit) {
+  const card = { rank, suit };
+  if (pickerTarget === 'player') allinPlayerCards[pickerIndex] = card;
+  else if (pickerTarget === 'opponent') allinOpponentCards[pickerIndex] = card;
+  else if (pickerTarget === 'board') allinBoardCards[pickerIndex] = card;
+  else if (pickerTarget === 'goodhand') ghHandCards[pickerIndex] = card;
+  else if (pickerTarget === 'goodboard') ghBoardCards[pickerIndex] = card;
+  
+  renderCardSlots();
+
+  // Auto-advance to next empty slot in the same group
+  const group = pickerTarget === 'player' ? allinPlayerCards :
+                pickerTarget === 'opponent' ? allinOpponentCards :
+                pickerTarget === 'board' ? allinBoardCards :
+                pickerTarget === 'goodhand' ? ghHandCards :
+                pickerTarget === 'goodboard' ? ghBoardCards : null;
+  if (group) {
+    const nextEmpty = group.findIndex((c, i) => i > pickerIndex && !c);
+    if (nextEmpty >= 0) {
+      pickerIndex = nextEmpty;
+      const gridId = activePickerContext === 'goodhand' ? 'cardPickerGrid2' : 'cardPickerGrid';
+      renderCardPickerTo(gridId);
+      return; // Keep picker open
+    }
+  }
+  // All filled or no next — hide picker
+  const pickerId = activePickerContext === 'goodhand' ? 'inlineCardPicker2' : 'inlineCardPicker';
+  document.getElementById(pickerId).style.display = 'none';
+}
+
+function clearPickerCard() {
+  if (pickerTarget === 'player') allinPlayerCards[pickerIndex] = null;
+  else if (pickerTarget === 'opponent') allinOpponentCards[pickerIndex] = null;
+  else if (pickerTarget === 'board') allinBoardCards[pickerIndex] = null;
+  else if (pickerTarget === 'goodhand') ghHandCards[pickerIndex] = null;
+  else if (pickerTarget === 'goodboard') ghBoardCards[pickerIndex] = null;
+  
+  renderCardSlots();
+  closeModal('cardPickerModal');
+}
+
+function renderCardSlots() {
+  renderSlotGroup('allinPlayerHandSlots', allinPlayerCards, 'player');
+  renderSlotGroup('allinOpponentHandSlots', allinOpponentCards, 'opponent');
+  renderSlotGroup('allinBoardSlots', allinBoardCards, 'board');
+  if (document.getElementById('goodHandCards')) renderSlotGroup('goodHandCards', ghHandCards, 'goodhand');
+  if (document.getElementById('goodHandBoardCards')) renderSlotGroup('goodHandBoardCards', ghBoardCards, 'goodboard');
+}
+
+function renderSlotGroup(containerId, cards, target) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = cards.map((c, i) => {
+    if (c) {
+      return `<div class="card-slot filled ${SUIT_CLASS[c.suit]}" onclick="openCardPicker('${target}', ${i})">
+        <span class="card-rank">${c.rank}</span><span class="card-suit">${c.suit}</span>
+        <span class="card-center-suit">${c.suit}</span>
+      </div>`;
+    }
+    return `<div class="card-slot" onclick="openCardPicker('${target}', ${i})"><span style="font-size:20px;opacity:0.3;">🂠</span></div>`;
+  }).join('');
+}
+
+function cardsToString(cards) {
+  return cards.filter(c => c).map(c => c.rank + c.suit).join(' ');
+}
+
+function cardsToHTML(cards) {
+  return cards.filter(c => c).map(c => 
+    `<span class="card-inline ${SUIT_CLASS[c.suit]}">${c.rank}${c.suit}</span>`
+  ).join(' ');
+}
+
+function selectHandType(el, type) {
+  document.querySelectorAll('.hand-type-pill').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  ghSelectedType = type;
+}
+
+function toggleGHResult() {
+  ghWon = !ghWon;
+  document.getElementById('ghWinOpt').classList.toggle('active', ghWon);
+  document.getElementById('ghLoseOpt').classList.toggle('active', !ghWon);
+}
+
+function showGoodHandModal() {
+  const session = state.sessions[state.currentSession];
+  if (!session) return;
+
+  ghSelectedPlayer = '';
+  ghSelectedType = '葫芦';
+  ghWon = true;
+  ghHandCards = [null, null];
+  ghBoardCards = [null, null, null, null, null];
+  activePickerContext = 'goodhand';
+
+  updateQuickAvatar('ghPlayer', '', '?', '选玩家');
+  document.getElementById('ghPlayerRing').classList.remove('selected');
+  document.getElementById('quickPlayerPickerTray2').style.display = 'none';
+  document.getElementById('inlineCardPicker2').style.display = 'none';
+
+  // Reset hand type pills
+  document.querySelectorAll('.hand-type-pill').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim() === '葫芦');
+  });
+
+  // Reset toggle
+  document.getElementById('ghWinOpt').classList.add('active');
+  document.getElementById('ghLoseOpt').classList.remove('active');
+  document.getElementById('goodHandNote').value = '';
+
+  renderCardSlots();
+  document.getElementById('goodHandModal').classList.add('show');
+}
+
+function saveAllin() {
+  if (!allinSelectedPlayer) { wx_toast('请选择 All In 玩家'); return; }
+  if (!allinSelectedOpponent) { wx_toast('请选择对手'); return; }
+  if (allinSelectedPlayer === allinSelectedOpponent) { wx_toast('不能选同一个人'); return; }
+  const pot = parseInt(document.getElementById('allinPot').value);
+  if (!pot || pot <= 0) { wx_toast('请输入底池大小'); return; }
+
+  const session = state.sessions[state.currentSession];
+  if (!session.allins) session.allins = [];
+
+  const now = new Date();
+  session.allins.push({
+    player: allinSelectedPlayer,
+    opponent: allinSelectedOpponent,
+    pot,
+    playerHand: cardsToString(allinPlayerCards),
+    opponentHand: cardsToString(allinOpponentCards),
+    board: cardsToString(allinBoardCards),
+    playerCards: allinPlayerCards.filter(c => c),
+    opponentCards: allinOpponentCards.filter(c => c),
+    boardCards: allinBoardCards.filter(c => c),
+    won: allinWon,
+    note: document.getElementById('allinNote').value.trim(),
+    time: `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,
+  });
+
+  save();
+  closeModal('allinModal');
+  renderGame();
+}
+
+function deleteAllin(idx) {
+  const session = state.sessions[state.currentSession];
+  if (!session.allins) return;
+  session.allins.splice(idx, 1);
+  save();
+  renderGame();
+}
+
+function renderAllinCard(a, ai, canDelete) {
+  const pCards = a.playerCards ? renderSavedCards(a.playerCards) : (a.playerHand || '');
+  const oCards = a.opponentCards ? renderSavedCards(a.opponentCards) : (a.opponentHand || '');
+  const bCards = a.boardCards ? renderSavedCards(a.boardCards) : (a.board || '');
+  const deleteBtn = canDelete ? `<button class="moment-delete" style="opacity:0.5;position:static;width:22px;height:22px;font-size:9px;" onclick="deleteAllin(${ai})">✕</button>` : '';
+  
+  return `<div class="allin-card">
+    <div class="allin-header">
+      <span class="allin-time mono">${a.time}</span>
+      <span class="allin-result ${a.won ? 'positive' : 'negative'}">${a.won ? '✅ 赢' : '💀 输'}</span>
+      ${deleteBtn}
+    </div>
+    <div class="allin-players">
+      <span class="allin-player">${avatarHTML(a.player, {size:22, radius:6, fontSize:10})} ${a.player}</span>
+      <span class="allin-vs">vs</span>
+      <span class="allin-player">${avatarHTML(a.opponent, {size:22, radius:6, fontSize:10})} ${a.opponent}</span>
+    </div>
+    <div class="allin-detail">
+      <span>底池 <strong class="mono">${a.pot}</strong></span>
+    </div>
+    ${pCards ? `<div class="allin-detail" style="margin-top:4px"><span>${a.player}: ${pCards}</span></div>` : ''}
+    ${oCards ? `<div class="allin-detail" style="margin-top:2px"><span>${a.opponent}: ${oCards}</span></div>` : ''}
+    ${bCards ? `<div class="allin-detail" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border)"><span>公共牌: ${bCards}</span></div>` : ''}
+    ${a.note ? `<div class="allin-note">${a.note}</div>` : ''}
+  </div>`;
+}
+
+function getPlayerAllinStats(session, playerName) {
+  const allins = session.allins || [];
+  let total = 0, wins = 0;
+  allins.forEach(a => {
+    if (a.player === playerName) { total++; if (a.won) wins++; }
+    if (a.opponent === playerName) { total++; if (!a.won) wins++; }
+  });
+  return { total, wins };
+}
+
+// Helper to render cards from saved data in allin card display
+function renderSavedCards(cards) {
+  if (!cards || cards.length === 0) return '';
+  return cards.map(c => `<span class="card-inline ${SUIT_CLASS[c.suit]}">${c.rank}${c.suit}</span>`).join(' ');
+}
+
+function wx_toast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = 'position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);padding:12px 24px;border-radius:10px;font-size:13px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.5);';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1800);
+}
+
+// ===== Good Hands (好牌记录) =====
+let ghSelectedPlayer = '';
+let ghSelectedType = '葫芦';
+let ghWon = true;
+
+const HAND_TYPE_EMOJI = {
+  '高牌': '🂡', '一对': '👫', '两对': '👫👫', '三条': '🔱',
+  '顺子': '📈', '同花': '🌸', '葫芦': '🏠', '四条/炸弹': '💣',
+  '同花顺': '🌟', '皇家同花顺': '👑',
+};
+
+function saveGoodHand() {
+  if (!ghSelectedPlayer) { wx_toast('请选择玩家'); return; }
+  if (!ghHandCards.some(c => c)) { wx_toast('请至少选一张手牌'); return; }
+
+  const session = state.sessions[state.currentSession];
+  if (!session.goodHands) session.goodHands = [];
+
+  const now = new Date();
+  session.goodHands.push({
+    player: ghSelectedPlayer,
+    type: ghSelectedType,
+    handCards: ghHandCards.filter(c => c),
+    boardCards: ghBoardCards.filter(c => c),
+    won: ghWon,
+    note: document.getElementById('goodHandNote').value.trim(),
+    time: `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`,
+  });
+
+  save();
+  closeModal('goodHandModal');
+  renderGame();
+}
+
+function deleteGoodHand(idx) {
+  const session = state.sessions[state.currentSession];
+  if (!session.goodHands) return;
+  session.goodHands.splice(idx, 1);
+  save();
+  renderGame();
+}
+
+function renderGoodHandCard(h, hi, canDelete) {
+  const emoji = HAND_TYPE_EMOJI[h.type] || '🃏';
+  const handHTML = renderSavedCards(h.handCards);
+  const boardHTML = h.boardCards && h.boardCards.length > 0 ? renderSavedCards(h.boardCards) : '';
+  const deleteBtn = canDelete ? `<button class="moment-delete" style="opacity:0.5;position:static;width:22px;height:22px;font-size:9px;" onclick="deleteGoodHand(${hi})">✕</button>` : '';
+
+  return `<div class="goodhand-card">
+    <div class="goodhand-header">
+      <span class="allin-time mono">${h.time}</span>
+      <span class="goodhand-type">${emoji} ${h.type}</span>
+      <span class="goodhand-result ${h.won ? 'positive' : 'negative'}" style="background:${h.won ? 'var(--accent-dim)' : 'var(--red-dim)'};">${h.won ? '✅ 赢' : '😭 没赢'}</span>
+      ${deleteBtn}
+    </div>
+    <div class="allin-players">
+      <span class="allin-player">${avatarHTML(h.player, {size:22, radius:6, fontSize:10})} ${h.player}</span>
+    </div>
+    <div class="goodhand-cards-row">
+      <span class="goodhand-cards-label">手牌:</span> ${handHTML}
+    </div>
+    ${boardHTML ? `<div class="goodhand-cards-row"><span class="goodhand-cards-label">公共牌:</span> ${boardHTML}</div>` : ''}
+    ${h.note ? `<div class="allin-note">${h.note}</div>` : ''}
+  </div>`;
+}
+
+function getPlayerGoodHandCount(session, playerName) {
+  const hands = session.goodHands || [];
+  return hands.filter(h => h.player === playerName).length;
+}
+
+// ===== Moments (精彩瞬间) =====
+let pendingMoment = null; // { type: 'image'|'video'|'voice', src, thumbnail? }
+
+function showMomentTypeModal() {
+  closeModal('momentTypeModal');
+  document.getElementById('momentTypeModal').classList.add('show');
+}
+
+function triggerMomentCapture(type) {
+  closeModal('momentTypeModal');
+  if (type === 'image') {
+    document.getElementById('momentFileInput').click();
+  } else if (type === 'video') {
+    document.getElementById('momentVideoInput').click();
+  }
+}
+
+// --- Image handling ---
+function handleMomentFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX = 480;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      pendingMoment = { type: 'image', src: canvas.toDataURL('image/jpeg', 0.75) };
+      showMomentPreview();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+// --- Video handling ---
+function handleMomentVideo(input) {
+  const file = input.files[0];
+  if (!file) return;
+  // Check size (warn if > 3MB for localStorage)
+  if (file.size > 3 * 1024 * 1024) {
+    // Still allow but warn — in mini program this won't be an issue
+  }
+  const url = URL.createObjectURL(file);
+  // Generate thumbnail from first frame
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.muted = true;
+  video.playsInline = true;
+  video.onloadeddata = function() {
+    video.currentTime = 0.5;
+  };
+  video.onseeked = function() {
+    const canvas = document.createElement('canvas');
+    const MAX = 240;
+    let w = video.videoWidth, h = video.videoHeight;
+    if (w > MAX || h > MAX) {
+      if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+      else { w = Math.round(w * MAX / h); h = MAX; }
+    }
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+    const thumbnail = canvas.toDataURL('image/jpeg', 0.6);
+    const duration = Math.round(video.duration);
+
+    // Read as dataURL for storage (will be large — ok for prototype)
+    const reader = new FileReader();
+    reader.onload = function(e2) {
+      pendingMoment = { type: 'video', src: e2.target.result, thumbnail, duration };
+      showMomentPreview();
+    };
+    reader.readAsDataURL(file);
+    URL.revokeObjectURL(url);
+  };
+  video.src = url;
+  input.value = '';
+}
+
+// --- Voice handling ---
+let mediaRecorder = null;
+let audioChunks = [];
+let voiceTimerInterval = null;
+let voiceSeconds = 0;
+
+function startVoiceRecording() {
+  closeModal('momentTypeModal');
+  voiceSeconds = 0;
+  document.getElementById('voiceRecordTimer').textContent = '0:00';
+  document.getElementById('voiceRecordStatus').textContent = '点击开始录音';
+  document.getElementById('voiceRecordBtn').textContent = '开始录音';
+  document.getElementById('voiceRecordIndicator').classList.remove('recording');
+  document.getElementById('voiceRecordModal').classList.add('show');
+}
+
+function toggleVoiceRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    // Stop
+    mediaRecorder.stop();
+    clearInterval(voiceTimerInterval);
+    document.getElementById('voiceRecordStatus').textContent = '处理中...';
+    document.getElementById('voiceRecordBtn').textContent = '开始录音';
+    document.getElementById('voiceRecordIndicator').classList.remove('recording');
+    return;
+  }
+
+  // Start
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        pendingMoment = { type: 'voice', src: e.target.result, duration: voiceSeconds };
+        closeModal('voiceRecordModal');
+        showMomentPreview();
+      };
+      reader.readAsDataURL(blob);
+    };
+    mediaRecorder.start();
+    document.getElementById('voiceRecordStatus').textContent = '录音中...';
+    document.getElementById('voiceRecordBtn').textContent = '⏹ 停止';
+    document.getElementById('voiceRecordIndicator').classList.add('recording');
+
+    voiceSeconds = 0;
+    voiceTimerInterval = setInterval(() => {
+      voiceSeconds++;
+      const m = Math.floor(voiceSeconds / 60);
+      const s = voiceSeconds % 60;
+      document.getElementById('voiceRecordTimer').textContent = `${m}:${String(s).padStart(2,'0')}`;
+    }, 1000);
+  }).catch(err => {
+    document.getElementById('voiceRecordStatus').textContent = '无法访问麦克风';
+    console.error('Mic error:', err);
+  });
+}
+
+function cancelVoiceRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+    clearInterval(voiceTimerInterval);
+  }
+  closeModal('voiceRecordModal');
+}
+
+// --- Preview & Save ---
+function showMomentPreview() {
+  const wrap = document.getElementById('momentPreviewWrap');
+  const titleEl = document.getElementById('momentCaptionTitle');
+
+  if (pendingMoment.type === 'image') {
+    titleEl.textContent = '📷 添加照片';
+    wrap.innerHTML = `<img src="${pendingMoment.src}" style="max-width:100%;max-height:200px;border-radius:10px;object-fit:contain;" />`;
+  } else if (pendingMoment.type === 'video') {
+    titleEl.textContent = '🎬 添加视频';
+    wrap.innerHTML = `<video src="${pendingMoment.src}" style="max-width:100%;max-height:200px;border-radius:10px;" controls playsinline></video>`;
+  } else if (pendingMoment.type === 'voice') {
+    titleEl.textContent = '🎙️ 添加语音';
+    const dur = pendingMoment.duration;
+    const m = Math.floor(dur / 60), s = dur % 60;
+    wrap.innerHTML = `
+      <div style="padding:20px;background:var(--bg-surface);border-radius:12px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;">
+        <span style="font-size:40px;">🎙️</span>
+        <audio src="${pendingMoment.src}" controls style="width:250px;"></audio>
+        <span class="mono" style="font-size:13px;color:var(--text-muted);">${m}:${String(s).padStart(2,'0')}</span>
+      </div>`;
+  }
+
+  document.getElementById('momentCaptionInput').value = '';
+  document.getElementById('momentCaptionModal').classList.add('show');
+}
+
+function saveMoment() {
+  if (!pendingMoment) return;
+  const session = state.sessions[state.currentSession];
+  if (!session.moments) session.moments = [];
+
+  const now = new Date();
+  const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const caption = document.getElementById('momentCaptionInput').value.trim();
+
+  const moment = {
+    type: pendingMoment.type,
+    src: pendingMoment.src,
+    time,
+    caption,
+  };
+  if (pendingMoment.thumbnail) moment.thumbnail = pendingMoment.thumbnail;
+  if (pendingMoment.duration) moment.duration = pendingMoment.duration;
+
+  session.moments.push(moment);
+  saveMoments();
+  save();
+  pendingMoment = null;
+  closeModal('momentCaptionModal');
+  renderGame();
+}
+
+function cancelMomentCapture() {
+  pendingMoment = null;
+  closeModal('momentCaptionModal');
+}
+
+function deleteMoment(idx) {
+  const session = state.sessions[state.currentSession];
+  if (!session.moments) return;
+  session.moments.splice(idx, 1);
+  saveMoments();
+  save();
+  renderGame();
+}
+
+// --- Moment Card Renderer (shared by live & ended) ---
+function renderMomentCard(m, mi, canDelete) {
+  const type = m.type || 'image';
+  const deleteBtn = canDelete ? `<button class="moment-delete" onclick="event.stopPropagation();deleteMoment(${mi})">✕</button>` : '';
+
+  if (type === 'voice') {
+    const dur = m.duration || 0;
+    const dm = Math.floor(dur / 60), ds = dur % 60;
+    return `<div class="moment-card moment-voice-card" onclick="viewMoment(${mi})">
+      <div class="moment-type-badge">🎙️</div>
+      <div class="voice-wave">🎙️</div>
+      <div class="voice-dur">${dm}:${String(ds).padStart(2,'0')}</div>
+      <div class="moment-overlay">
+        <span class="moment-time">${m.time}</span>
+        ${deleteBtn}
+      </div>
+      ${m.caption ? `<div class="moment-caption">${m.caption}</div>` : ''}
+    </div>`;
+  }
+
+  if (type === 'video') {
+    const thumb = m.thumbnail || '';
+    return `<div class="moment-card" onclick="viewMoment(${mi})">
+      <div class="moment-type-badge">🎬</div>
+      ${thumb ? `<img src="${thumb}" />` : `<div style="width:100%;height:100%;background:var(--bg-surface);display:flex;align-items:center;justify-content:center;">🎬</div>`}
+      <div class="moment-play-icon">▶</div>
+      <div class="moment-overlay">
+        <span class="moment-time">${m.time}</span>
+        ${deleteBtn}
+      </div>
+      ${m.caption ? `<div class="moment-caption">${m.caption}</div>` : ''}
+    </div>`;
+  }
+
+  // Default: image
+  return `<div class="moment-card" onclick="viewMoment(${mi})">
+    <img src="${m.src}" />
+    <div class="moment-overlay">
+      <span class="moment-time">${m.time}</span>
+      ${deleteBtn}
+    </div>
+    ${m.caption ? `<div class="moment-caption">${m.caption}</div>` : ''}
+  </div>`;
+}
+
+// --- Storage ---
+function saveMoments() {
+  try {
+    const momentsMap = {};
+    state.sessions.forEach((s, i) => {
+      if (s.moments && s.moments.length > 0) {
+        momentsMap[i] = s.moments;
+      }
+    });
+    safeStorage.setItem('pokerMoments', JSON.stringify(momentsMap));
+  } catch(e) {
+    console.warn('Moments storage full, oldest moment removed');
+    for (const s of state.sessions) {
+      if (s.moments && s.moments.length > 0) {
+        s.moments.shift();
+        saveMoments();
+        return;
+      }
+    }
+  }
+}
+
+function loadMoments() {
+  try {
+    const saved = safeStorage.getItem('pokerMoments');
+    if (saved) {
+      const momentsMap = JSON.parse(saved);
+      Object.entries(momentsMap).forEach(([idx, moments]) => {
+        const i = parseInt(idx);
+        if (state.sessions[i]) {
+          state.sessions[i].moments = moments;
+        }
+      });
+    }
+  } catch(e) {}
+}
+
+// ===== Moment Viewer =====
+let viewingMomentIdx = 0;
+
+function viewMoment(idx) {
+  const session = state.sessions[state.currentSession];
+  if (!session.moments || !session.moments[idx]) return;
+  viewingMomentIdx = idx;
+  renderMomentViewer();
+  document.getElementById('momentViewer').classList.add('show');
+}
+
+function renderMomentViewer() {
+  const session = state.sessions[state.currentSession];
+  const m = session.moments[viewingMomentIdx];
+  const type = m.type || 'image';
+  const contentEl = document.getElementById('momentViewerContent');
+
+  if (type === 'image') {
+    contentEl.innerHTML = `<img src="${m.src}" style="max-width:100%;max-height:70vh;border-radius:12px;object-fit:contain;" />`;
+  } else if (type === 'video') {
+    contentEl.innerHTML = `<video src="${m.src}" style="max-width:100%;max-height:70vh;border-radius:12px;" controls autoplay playsinline></video>`;
+  } else if (type === 'voice') {
+    const dur = m.duration || 0;
+    const dm = Math.floor(dur / 60), ds = dur % 60;
+    contentEl.innerHTML = `
+      <div style="padding:30px 40px;background:var(--bg-card);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <span style="font-size:56px;">🎙️</span>
+        <audio src="${m.src}" controls autoplay style="width:280px;"></audio>
+        <span class="mono" style="font-size:16px;color:var(--text-muted);">${dm}:${String(ds).padStart(2,'0')}</span>
+      </div>`;
+  }
+
+  document.getElementById('momentViewerCaption').textContent = m.caption || '';
+  document.getElementById('momentViewerTime').textContent = `${session.name} · ${m.time}`;
+}
+
+function navMoment(dir) {
+  const session = state.sessions[state.currentSession];
+  const total = session.moments.length;
+  viewingMomentIdx = (viewingMomentIdx + dir + total) % total;
+  renderMomentViewer();
+}
+
+function closeMomentViewer(e) {
+  if (e && e.target !== document.getElementById('momentViewer')) return;
+  // Stop any playing media
+  const vids = document.querySelectorAll('#momentViewerContent video, #momentViewerContent audio');
+  vids.forEach(v => { v.pause(); v.currentTime = 0; });
+  document.getElementById('momentViewer').classList.remove('show');
+}
+
+// ===== Add Player to Current Game =====
+let addToGameSelected = '';
+
+function showAddToGameModal() {
+  const session = state.sessions[state.currentSession];
+  if (!session) return;
+
+  addToGameSelected = '';
+  const existingNames = new Set(session.players.map(p => p.name));
+  
+  // Show players not yet in this game
+  const available = state.players.filter(n => !existingNames.has(n));
+  const list = document.getElementById('addToGamePlayerList');
+  
+  if (available.length > 0) {
+    list.innerHTML = available.map(name => `
+      <div class="player-select-item" onclick="selectAddToGame(this, '${name.replace(/'/g, "\\'")}')" data-name="${name}">
+        <div class="check">✓</div>
+        ${avatarHTML(name, { size: 28, radius: 7, fontSize: 12 })}
+        <span style="font-size:14px">${name}</span>
+      </div>
+    `).join('');
+  } else {
+    list.innerHTML = '<div style="padding:12px;text-align:center;font-size:13px;color:var(--text-muted);">所有玩家都已在牌局中</div>';
+  }
+
+  // Buyin presets
+  const presets = [session.defaultBuyin, session.defaultBuyin * 2, session.defaultBuyin * 5];
+  document.getElementById('addToGamePresets').innerHTML = presets.map((v, i) =>
+    `<button class="chip-preset ${i === 0 ? 'selected' : ''}" onclick="selectAddToGameBuyin(this, ${v})">${v}</button>`
+  ).join('');
+  document.getElementById('addToGameBuyin').value = session.defaultBuyin;
+  document.getElementById('addToGameNewName').value = '';
+  document.getElementById('addToGameResult').innerHTML = '';
+  document.getElementById('addToGameModal').classList.add('show');
+}
+
+function selectAddToGame(el, name) {
+  el.parentElement.querySelectorAll('.player-select-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  addToGameSelected = name;
+}
+
+function selectAddToGameBuyin(el, val) {
+  el.parentElement.querySelectorAll('.chip-preset').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('addToGameBuyin').value = val;
+}
+
+function addNewToGame() {
+  const input = document.getElementById('addToGameNewName');
+  const name = input.value.trim();
+  if (!name) return;
+  
+  const session = state.sessions[state.currentSession];
+  if (session.players.some(p => p.name === name)) {
+    document.getElementById('addToGameResult').innerHTML = `
+      <div style="padding:8px 12px;border-radius:6px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+        「${name}」已在当前牌局中
+      </div>`;
+    return;
+  }
+
+  // Add to global player list if new
+  if (!state.players.includes(name)) {
+    state.players.push(name);
+  }
+
+  addToGameSelected = name;
+  input.value = '';
+
+  // Highlight in the list or show confirmation
+  document.getElementById('addToGameResult').innerHTML = `
+    <div style="padding:8px 12px;border-radius:6px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);">
+      已选择新玩家「${name}」，点确认加入
+    </div>`;
+}
+
+function confirmAddToGame() {
+  if (!addToGameSelected) {
+    document.getElementById('addToGameResult').innerHTML = `
+      <div style="padding:8px 12px;border-radius:6px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+        请先选择或输入一个玩家
+      </div>`;
+    return;
+  }
+
+  const buyin = parseInt(document.getElementById('addToGameBuyin').value);
+  if (!buyin || buyin <= 0) {
+    document.getElementById('addToGameResult').innerHTML = `
+      <div style="padding:8px 12px;border-radius:6px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+        请输入有效的买入筹码
+      </div>`;
+    return;
+  }
+
+  const session = state.sessions[state.currentSession];
+  session.players.push({
+    name: addToGameSelected,
+    totalBuyin: buyin,
+    buyins: 1,
+    cashout: null,
+  });
+
+  save();
+  closeModal('addToGameModal');
+  renderGame();
+}
+
+// ===== Excel/CSV Export =====
+function exportExcel() {
+  if (state.sessions.length === 0) {
+    document.getElementById('importResult').innerHTML = `
+      <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);">
+        ⚠️ 没有牌局记录可导出
+      </div>`;
+    return;
+  }
+
+  // Generate real XLSX using XML Spreadsheet (compatible with Excel, Numbers, WPS)
+  let rows = '';
+  // Header row
+  rows += '<Row>';
+  ['牌局名称','日期','状态','玩家','买入次数','总买入','结算筹码','盈亏','All In次数','好牌次数'].forEach(h => {
+    rows += `<Cell ss:StyleID="header"><Data ss:Type="String">${h}</Data></Cell>`;
+  });
+  rows += '</Row>\n';
+
+  state.sessions.forEach(s => {
+    s.players.forEach(p => {
+      const net = p.cashout !== null ? p.cashout - p.totalBuyin : '';
+      const cashout = p.cashout !== null ? p.cashout : '';
+      const ai = getPlayerAllinStats(s, p.name);
+      const gh = getPlayerGoodHandCount(s, p.name);
+      rows += '<Row>';
+      rows += `<Cell><Data ss:Type="String">${escXml(s.name)}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="String">${escXml(s.date)}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="String">${s.status === 'live' ? '进行中' : '已结束'}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="String">${escXml(p.name)}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="Number">${p.buyins}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="Number">${p.totalBuyin}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="${cashout !== '' ? 'Number' : 'String'}">${cashout}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="${net !== '' ? 'Number' : 'String'}">${net}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="Number">${ai.total}</Data></Cell>`;
+      rows += `<Cell><Data ss:Type="Number">${gh}</Data></Cell>`;
+      rows += '</Row>\n';
+    });
+  });
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles>
+  <Style ss:ID="Default"><Font ss:FontName="微软雅黑" ss:Size="11"/></Style>
+
+  <Style ss:ID="header"><Font ss:FontName="微软雅黑" ss:Size="11" ss:Bold="1"/><Interior ss:Color="#E8EDF5" ss:Pattern="Solid"/></Style>
+
+</Styles>
+<Worksheet ss:Name="牌局记录">
+<Table>
+<Column ss:Width="120"/>
+<Column ss:Width="100"/>
+<Column ss:Width="60"/>
+<Column ss:Width="80"/>
+<Column ss:Width="60"/>
+<Column ss:Width="60"/>
+<Column ss:Width="60"/>
+<Column ss:Width="60"/>
+<Column ss:Width="70"/>
+<Column ss:Width="70"/>
+${rows}
+</Table>
+</Worksheet>
+</Workbook>`;
+
+const blob = new Blob([xml], { type: ‘application/vnd.ms-excel’ });
+const url = URL.createObjectURL(blob);
+const a = document.createElement(‘a’);
+a.href = url;
+a.download = `你是什么葫芦_全部记录_${formatDateFile()}.xls`;
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+
+document.getElementById(‘importResult’).innerHTML = ` <div style="padding:10px 14px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);"> ✅ 已导出 ${state.sessions.length} 场牌局为 Excel </div>`;
+}
+
+function escXml(s) {
+return String(s).replace(/&/g,’&’).replace(/</g,’<’).replace(/>/g,’>’).replace(/”/g,’"’);
+}
+
+// ===== CSV Import =====
+function triggerImportCSV() {
+document.getElementById(‘importCSVInput’).click();
+}
+
+function handleImportCSV(input) {
+const file = input.files[0];
+if (!file) return;
+const ext = file.name.split(’.’).pop().toLowerCase();
+
+if (ext === ‘xlsx’ || ext === ‘xls’) {
+// Parse Excel XML Spreadsheet format (.xls from our export) or simple xlsx
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+const text = e.target.result;
+let rows = [];
+
+```
+    if (text.includes('urn:schemas-microsoft-com:office:spreadsheet') || text.includes('<Workbook')) {
+      // XML Spreadsheet format (our export format)
+      rows = parseXMLSpreadsheet(text);
+    } else {
+      // Try as CSV fallback
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+      rows = lines.map(l => parseCSVLine(l));
+    }
+
+    if (rows.length < 2) {
+      showImportError('Excel 文件为空或格式不正确'); return;
+    }
+    processImportRows(rows);
+  } catch(err) {
+    showImportError('Excel 解析失败：' + err.message);
+  }
+};
+reader.readAsText(file);
+```
+
+} else {
+// CSV/TSV
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+const text = e.target.result;
+const lines = text.split(’\n’).map(l => l.trim()).filter(l => l);
+if (lines.length < 2) {
+showImportError(‘文件为空或格式不正确’); return;
+}
+const rows = lines.map(l => parseCSVLine(l));
+processImportRows(rows);
+} catch(err) {
+showImportError(‘解析失败：’ + err.message);
+}
+};
+reader.readAsText(file);
+}
+input.value = ‘’;
+}
+
+// Parse XML Spreadsheet (.xls exported from this app)
+function parseXMLSpreadsheet(xmlText) {
+const rows = [];
+// Extract all <Row>…</Row> blocks
+const rowMatches = xmlText.match(/<Row[^>]*>([\s\S]*?)</Row>/gi);
+if (!rowMatches) return rows;
+
+rowMatches.forEach(rowXml => {
+const cells = [];
+const cellMatches = rowXml.match(/<Data[^>]*>([\s\S]*?)</Data>/gi);
+if (cellMatches) {
+cellMatches.forEach(cellXml => {
+// Extract text content between <Data> tags
+const val = cellXml.replace(/<[^>]+>/g, ‘’).replace(/&/g, ‘&’).replace(/</g, ‘<’).replace(/>/g, ‘>’).replace(/"/g, ‘”’).trim();
+cells.push(val);
+});
+}
+if (cells.length > 0) rows.push(cells);
+});
+return rows;
+}
+
+// Shared import logic for both CSV and Excel
+function processImportRows(rows) {
+const header = rows[0];
+const nameIdx = findCol(header, [‘牌局名称’, ‘名称’, ‘session’, ‘name’]);
+const dateIdx = findCol(header, [‘日期’, ‘date’, ‘时间’]);
+const playerIdx = findCol(header, [‘玩家’, ‘player’, ‘姓名’]);
+const buyinsIdx = findCol(header, [‘买入次数’, ‘buyins’, ‘次数’]);
+const totalBuyinIdx = findCol(header, [‘总买入’, ‘total_buyin’, ‘buyin’, ‘买入’]);
+const cashoutIdx = findCol(header, [‘结算筹码’, ‘cashout’, ‘结算’]);
+
+if (playerIdx === -1 || totalBuyinIdx === -1) {
+showImportError(‘必须包含「玩家」和「总买入/买入」列’); return;
+}
+
+const sessionMap = new Map();
+for (let i = 1; i < rows.length; i++) {
+const cols = rows[i];
+if (!cols || cols.length <= playerIdx) continue;
+
+```
+const sName = nameIdx >= 0 && cols[nameIdx] ? cols[nameIdx] : `导入牌局 #${i}`;
+const sDate = dateIdx >= 0 && cols[dateIdx] ? cols[dateIdx] : formatDateFile();
+const key = `${sName}|${sDate}`;
+
+if (!sessionMap.has(key)) {
+  sessionMap.set(key, { name: sName, date: sDate, players: [] });
+}
+
+const pName = cols[playerIdx];
+const totalBuyin = parseInt(cols[totalBuyinIdx]) || 0;
+const buyins = buyinsIdx >= 0 ? parseInt(cols[buyinsIdx]) || 1 : 1;
+const cashout = cashoutIdx >= 0 && cols[cashoutIdx] !== '' && cols[cashoutIdx] !== undefined ? parseInt(cols[cashoutIdx]) : null;
+
+if (pName && pName.trim()) {
+  sessionMap.get(key).players.push({
+    name: pName.trim(), totalBuyin, buyins, cashout
+  });
+}
+```
+
+}
+
+let imported = 0;
+const existingKeys = new Set(state.sessions.map(s => `${s.name}|${s.date}`));
+
+sessionMap.forEach((sData, key) => {
+if (existingKeys.has(key)) return;
+if (sData.players.length === 0) return;
+
+```
+const allSettled = sData.players.every(p => p.cashout !== null);
+state.sessions.push({
+  name: sData.name,
+  date: sData.date,
+  status: allSettled ? 'ended' : 'live',
+  defaultBuyin: sData.players[0].totalBuyin || 200,
+  players: sData.players,
+});
+
+sData.players.forEach(p => {
+  if (!state.players.includes(p.name)) state.players.push(p.name);
+});
+imported++;
+```
+
+});
+
+save();
+renderSessions();
+
+const fileType = imported > 0 ? ‘’ : ‘（已存在的自动跳过）’;
+document.getElementById(‘importResult’).innerHTML = ` <div style="padding:10px 14px;border-radius:8px;background:var(--accent-dim);border:1px solid var(--accent);font-size:12px;color:var(--accent);"> ✅ 导入了 ${imported} 场牌局${fileType} </div>`;
+}
+
+function parseCSVLine(line) {
+const result = [];
+let current = ‘’;
+let inQuotes = false;
+for (let i = 0; i < line.length; i++) {
+const c = line[i];
+if (c === ‘”’) { inQuotes = !inQuotes; continue; }
+if (c === ‘,’ && !inQuotes) { result.push(current.trim()); current = ‘’; continue; }
+current += c;
+}
+result.push(current.trim());
+return result;
+}
+
+function findCol(header, names) {
+for (let i = 0; i < header.length; i++) {
+const h = header[i].toLowerCase().replace(/[\s_]/g, ‘’);
+for (const n of names) {
+if (h === n.toLowerCase().replace(/[\s_]/g, ‘’)) return i;
+}
+}
+return -1;
+}
+
+function showImportError(msg) {
+document.getElementById(‘importResult’).innerHTML = ` <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);"> ❌ ${msg} </div>`;
+}
+
+// ===== Edit Session =====
+function showEditSessionModal() {
+if (state.currentSession === null || !state.sessions[state.currentSession]) {
+document.getElementById(‘importResult’).innerHTML = ` <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);"> ⚠️ 请先在「记分台」打开一个牌局 </div>`;
+return;
+}
+
+const session = state.sessions[state.currentSession];
+if (!canEditSession(session)) {
+document.getElementById(‘importResult’).innerHTML = ` <div style="padding:10px 14px;border-radius:8px;background:var(--red-dim);border:1px solid var(--red);font-size:12px;color:var(--red);"> 🔒 只有牌局创建者（${session.createdBy || '未知'}）或管理员可以编辑 </div>`;
+return;
+}
+
+closeModal(‘dataModal’);
+// session already declared above for permission check
+
+let html = `<div class="edit-session-name"> <label class="form-label">牌局名称</label> <input class="form-input" id="editSessionName" value="${session.name}" /> </div> <table class="edit-table"> <thead> <tr> <th>玩家</th> <th>买入次数</th> <th>总买入</th> <th>结算筹码</th> <th>盈亏</th> <th></th> </tr> </thead> <tbody>`;
+
+session.players.forEach((p, i) => {
+const net = p.cashout !== null ? p.cashout - p.totalBuyin : ‘’;
+const netCls = net > 0 ? ‘positive’ : net < 0 ? ‘negative’ : ‘zero’;
+html += `<tr data-idx="${i}"> <td class="name-cell"> <input value="${p.name}" data-field="name" style="text-align:left;font-family:'Outfit',sans-serif;font-weight:500;" /> </td> <td><input type="number" value="${p.buyins}" data-field="buyins" min="1" /></td> <td><input type="number" value="${p.totalBuyin}" data-field="totalBuyin" min="0" /></td> <td><input type="number" value="${p.cashout !== null ? p.cashout : ''}" data-field="cashout" placeholder="—" /></td> <td style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;" class="${netCls}"> ${net !== '' ? (net > 0 ? '+' : '') + net : '—'} </td> <td> <button class="moment-delete" style="opacity:0.5;position:static;width:22px;height:22px;font-size:9px;" onclick="removeEditPlayer(${i})">✕</button> </td> </tr>`;
+});
+
+html += `</tbody></table> <div style="margin-top:12px;display:flex;gap:8px;"> <input class="form-input" id="editAddPlayerName" placeholder="添加新玩家" style="flex:1;" /> <button class="btn btn-primary" style="flex:0;padding:10px 16px;font-size:13px;" onclick="addEditPlayer()">+</button> </div> <div style="margin-top:8px;"> <label class="form-label">牌局状态</label> <div style="display:flex;gap:8px;"> <button class="chip-preset ${session.status === 'live' ? 'selected' : ''}" onclick="setEditStatus('live', this)">进行中</button> <button class="chip-preset ${session.status === 'ended' ? 'selected' : ''}" onclick="setEditStatus('ended', this)">已结束</button> </div> </div> `;
+
+document.getElementById(‘editSessionContent’).innerHTML = html;
+document.getElementById(‘editSessionModal’).classList.add(‘show’);
+}
+
+let editStatus = null;
+
+function setEditStatus(status, el) {
+editStatus = status;
+el.parentElement.querySelectorAll(’.chip-preset’).forEach(e => e.classList.remove(‘selected’));
+el.classList.add(‘selected’);
+}
+
+function removeEditPlayer(idx) {
+const rows = document.querySelectorAll(’#editSessionContent .edit-table tbody tr’);
+if (rows[idx]) rows[idx].remove();
+}
+
+function addEditPlayer() {
+const nameInput = document.getElementById(‘editAddPlayerName’);
+const name = nameInput.value.trim();
+if (!name) return;
+
+const session = state.sessions[state.currentSession];
+const tbody = document.querySelector(’#editSessionContent .edit-table tbody’);
+const newIdx = tbody.children.length;
+const tr = document.createElement(‘tr’);
+tr.dataset.idx = newIdx;
+tr.innerHTML = `<td class="name-cell"> <input value="${name}" data-field="name" style="text-align:left;font-family:'Outfit',sans-serif;font-weight:500;" /> </td> <td><input type="number" value="1" data-field="buyins" min="1" /></td> <td><input type="number" value="${session.defaultBuyin || 200}" data-field="totalBuyin" min="0" /></td> <td><input type="number" value="" data-field="cashout" placeholder="—" /></td> <td style="text-align:center;color:var(--text-muted);">—</td> <td> <button class="moment-delete" style="opacity:0.5;position:static;width:22px;height:22px;font-size:9px;" onclick="this.closest('tr').remove()">✕</button> </td>`;
+tbody.appendChild(tr);
+nameInput.value = ‘’;
+}
+
+function saveEditSession() {
+const session = state.sessions[state.currentSession];
+
+// Update name
+session.name = document.getElementById(‘editSessionName’).value.trim() || session.name;
+
+// Update status
+if (editStatus) session.status = editStatus;
+
+// Rebuild players from table
+const rows = document.querySelectorAll(’#editSessionContent .edit-table tbody tr’);
+const newPlayers = [];
+
+rows.forEach(row => {
+const nameInput = row.querySelector(’[data-field=“name”]’);
+const buyinsInput = row.querySelector(’[data-field=“buyins”]’);
+const totalBuyinInput = row.querySelector(’[data-field=“totalBuyin”]’);
+const cashoutInput = row.querySelector(’[data-field=“cashout”]’);
+
+```
+if (!nameInput) return;
+const name = nameInput.value.trim();
+if (!name) return;
+
+newPlayers.push({
+  name,
+  buyins: parseInt(buyinsInput.value) || 1,
+  totalBuyin: parseInt(totalBuyinInput.value) || 0,
+  cashout: cashoutInput.value !== '' ? parseInt(cashoutInput.value) : null,
+});
+
+// Add to global player list
+if (!state.players.includes(name)) state.players.push(name);
+```
+
+});
+
+if (newPlayers.length === 0) {
+wx_toast(‘至少保留一个玩家’);
+return;
+}
+
+session.players = newPlayers;
+save();
+closeModal(‘editSessionModal’);
+editStatus = null;
+renderGame();
+wx_toast(‘牌局数据已更新’);
+}
+
+// ===== Reset Data =====
+function confirmResetData() {
+document.getElementById(‘importResult’).innerHTML = ` <div class="delete-confirm-bar"> <span class="msg">⚠️ 确认清除所有数据？</span> <div class="btns"> <button class="dc-cancel" onclick="document.getElementById('importResult').innerHTML=''">取消</button> <button class="dc-confirm" onclick="doResetData()">确认重置</button> </div> </div>`;
+}
+
+function doResetData() {
+safeStorage.removeItem(‘pokerLedger’);
+safeStorage.removeItem(‘pokerAvatars’);
+state = {
+players: [‘闯’,‘文静’,‘利’,‘悠悠’,‘傲然’,‘燎原’,‘Ricky’,‘Roxy’,‘天天’,‘邓娅’,‘抡抡’,‘雨曦’,‘路’,‘舟楠’],
+sessions: [],
+currentSession: null,
+defaultBuyin: 200,
+avatars: {},
+};
+save();
+closeModal(‘dataModal’);
+renderSessions();
+}
+
+// ===== Init =====
+loadMoments();
+
+// Check if already logged in
+if (isLoggedIn()) {
+document.getElementById(‘loginScreen’).classList.add(‘hidden’);
+document.getElementById(‘userBarName’).textContent = currentUser() + (isAdmin() ? ’ 👑’ : ‘’);
+renderSessions();
+} else {
+// Show login screen, still render sessions behind it for returning users
+renderSessions();
+}
+</script>
+
+</body>
+</html>
